@@ -487,5 +487,28 @@ function pickupTimes(extra) {
   check("surgeStartMin 70: the same arrivals before minute 40 as the usual rush", arrivals(70) === arrivals(40));
 }
 
+// app_on_time_share. With no pacing the promised time is the time the customer walks in, so a drink
+// is late exactly when its owner walks in before it is ready (app_late), but for a drink finished in
+// the very step its owner walks in: walk-ins are handled before the bar in a step, so that one is
+// late by app_late and on time by the promise.
+{
+  function onTime(extra) {
+    const s = LancarSim.create(Object.assign({ seed: 5004, onlineShare: LancarSim.APP_SHARE, extraMetrics: true }, extra));
+    const seen = {};
+    for (let i = 0; i < 30 * 180; i++) {
+      if (i === RUSH_AT) s.scenario("rush");
+      s.step();
+      for (const p of s.state().pickup) if (p.app) seen[p.id] = true;
+    }
+    return { m: s.metrics(), arrived: Object.keys(seen).length };
+  }
+  const plain = onTime({}), paced = onTime({ appPacing: { owed: 3 } });
+  const fromLate = 1 - plain.m.app_late / plain.arrived;
+  check("app_on_time_share with no pacing matches the app customers who found their drink ready", plain.m.app_on_time_share >= fromLate - 0.001 && plain.m.app_on_time_share <= fromLate + 0.03, plain.m.app_on_time_share + " vs " + fromLate.toFixed(3));
+  check("app_on_time_share is a share", paced.m.app_on_time_share >= 0 && paced.m.app_on_time_share <= 1, String(paced.m.app_on_time_share));
+  check("pacing changes which pick-up time a drink is measured against", paced.m.app_on_time_share !== plain.m.app_on_time_share, plain.m.app_on_time_share + " -> " + paced.m.app_on_time_share);
+  check("without extraMetrics there is no app_on_time_share", !("app_on_time_share" in LancarSim.create({ seed: 5004, onlineShare: LancarSim.APP_SHARE }).metrics()));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);

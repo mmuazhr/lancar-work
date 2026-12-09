@@ -75,7 +75,9 @@ window.LancarSim = (function () {
   //     open_app: app orders received and not yet handed over.
   //   extraMetrics: true  Adds app_total_min_avg (app customers: order placed to drink in hand)
   //     and pickup_pushed_min (minutes of pick-up time pushed back that morning, all customers told
-  //     added together) to metrics(). Off by default so earlier results stay as they were.
+  //     added together) to metrics(), and app_on_time_share (see onTimeShare: the share of app drinks
+  //     on the shelf by the pick-up time the customer was promised). Off by default so earlier
+  //     results stay as they were.
   var SCENARIOS = {
     rush:         { rate: 2.5, window_s: 25 * 60 },
     mall_event:   { rate: 1.8, window_s: 90 * 60 },
@@ -270,6 +272,7 @@ window.LancarSim = (function () {
       var push = Math.ceil((readyS - c.arrive_s) / 60) * 60;
       if (push <= 0) return false;
       c.app_order_s = now; c.pushed_s = push;
+      c.promised_s = c.arrive_s + push; // kept apart: a customer who ignores the new time keeps their old arrive_s
       acc.pushed_s += push; acc.pushed++;
       c.order_s += push;
       if (paceRng() >= stubbornShare) {
@@ -601,7 +604,7 @@ window.LancarSim = (function () {
       for (var b = bar.slots.length - 1; b >= 0; b--) {
         if (now >= bar.slots[b].done_s) {
           var d = bar.slots[b];
-          d.c.drink = "ready"; d.c.collect_at_s = d.c.app && d.c.arrived_s == null ? Infinity : now + d.c.collect_s;
+          d.c.drink = "ready"; d.c.ready_s = now; d.c.collect_at_s = d.c.app && d.c.arrived_s == null ? Infinity : now + d.c.collect_s;
           shelf.push(d.c);
           if (d === tillSlot) tillSlot = null;
           bar.slots.splice(b, 1);
@@ -740,6 +743,25 @@ window.LancarSim = (function () {
       return o;
     }
 
+    // extraMetrics: of the app orders the shop has received whose promised pick-up time has come by
+    // now, the share whose drink was on the shelf at or before that time. The promised time is the
+    // time the customer chose (their arrive_s when they ordered), or, if pacing pushed it back, that
+    // time plus the push (the new time they were told, whether or not they keep to it). An order
+    // whose promised time has passed with no drink ready counts as late; one whose promised time is
+    // still to come is left out. Null when no promised time has come yet.
+    function onTimeShare() {
+      var due = 0, onTime = 0;
+      for (var i = 0; i < manifest.length; i++) {
+        var c = manifest[i];
+        if (!c.app || c.app_order_s == null || c.arrive_s < 0) continue;
+        var promised = c.promised_s != null ? c.promised_s : c.arrive_s;
+        if (promised > now) continue;
+        due++;
+        if (c.ready_s != null && c.ready_s <= promised) onTime++;
+      }
+      return due ? Math.round(1000 * onTime / due) / 1000 : null;
+    }
+
     function metrics() {
       var o = openWaits(), walkServed = acc.served - acc.app_served;
       var m = {
@@ -760,6 +782,7 @@ window.LancarSim = (function () {
         m.app_wait_min_avg = acc.app_served + o.app_wait_n ? round1((acc.app_wait_s + o.app_wait_s) / (acc.app_served + o.app_wait_n) / 60) : 0; // walking in to drink in hand
         m.app_late = acc.app_late; // walked in before the drink was ready
         if (extraMetrics) m.app_total_min_avg = acc.app_served + o.app_total_n ? round1((acc.app_total_s + o.app_total_s) / (acc.app_served + o.app_total_n) / 60) : 0; // ordering on the app to drink in hand
+        if (extraMetrics) m.app_on_time_share = onTimeShare();
       }
       if (countOpen) { m.open_walkin = o.walkin; m.open_app = o.app_total_n; }
       return m;
