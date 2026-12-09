@@ -1,0 +1,93 @@
+Lancar
+live · 4 zones every 2 s · last 08:18:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	From the counts	Sent there
+
+Queue
+counted 08:18:54
+	8	BUSY	
+8 places inside · wait 4.7 min
+	
+
+Pickup
+counted 08:18:54
+	4	OK	
+3 drinks waiting · 1 standing, no seat
+	
+
+Seating A
+counted 08:18:54
+	3	ACT NOW	
+0 clean tables free · 3 dirty
+	Chong
+asked 08:18
+
+Seating B
+counted 08:18:54
+	3	BUSY	
+0 clean tables free · 2 dirty
+	
+
+All tables
+	6	ACT NOW	
+0 clean tables free · 5 dirty · 1 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+from 08:20
+
+To the supervisor, 08:16. Queue is 9, 1 past the door. The bar has 4 drinks waiting, so taking orders along the queue would only move the crowd to pickup. Lancar sends no one to the queue.
+
+What Lancar did
+08:18:54
+Clear tables · Seating A
+to Chong
+3 dirty tables, 1 person waiting for a seat. Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes. Drinks slow down while Chong is away.
+waiting
+08:16:12
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 4 drinks waiting, so taking orders along the queue would only move the crowd to pickup. 2 notes since 08:10, this is the latest.
+
+The shop runs faster than real time, except while an alert is waiting, so answer times are real seconds.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	8	8
+Customers lost	0	0
+did not join the queue	0	0
+left with no seat	0	0
+Drinks served	23	23
+Table-minutes left dirty	25	25
+Air-conditioning, kWh	4.5	4.5
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Crew phone
+ON SCREEN
+
+Each alert goes to one person and gives the reason.
+
+Lancar · 08:18:54 · for Chong
+Clear tables · Seating A
+3 dirty tables, 1 person waiting for a seat.
+Why you: Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes. Drinks slow down while you are away.
+On it
+waiting 0 s · passes to the next person at 30 s
+ Answer for me after 8 s
+Use a real phone
+
+Scan the QR code with a phone and the alert goes to it over the internet.

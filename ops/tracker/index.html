@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lancar Floor Manager Tasks</title>
+<meta name="claude:search" content="Task tracker for building the Lancar floor manager, a simulated cafe system that decides who does what on the shop floor. It lists eight tasks with their status, the result the build has to reach, and the levers the floor manager may use. A plain status page with coloured status chips, read top to bottom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one narrow column. Status line first, then the task list, then the bar and levers. */
+  :root {
+    --paper: #f4f6f5;
+    --card: #ffffff;
+    --ink: #17211f;
+    --muted: #5c6b68;
+    --line: #d9e0de;
+    --accent: #0f6b5c;
+    --done: #1f7a44;
+    --doing: #b3590a;
+    --wait: #6b7775;
+    --stop: #b3261e;
+    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #101614; --card: #18201e; --ink: #e8eeec; --muted: #9aa9a5; --line: #2a3532;
+      --accent: #5fc4b0; --done: #6fcf8f; --doing: #f0a45a; --wait: #93a09d; --stop: #f08a80;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101614; --card: #18201e; --ink: #e8eeec; --muted: #9aa9a5; --line: #2a3532;
+    --accent: #5fc4b0; --done: #6fcf8f; --doing: #f0a45a; --wait: #93a09d; --stop: #f08a80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 var(--body); }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 18px 56px; display: flex; flex-direction: column; gap: 28px; }
+  h1 { font: 700 30px/1.1 var(--display); margin: 0; text-wrap: balance; }
+  h2 { font: 600 19px/1.2 var(--display); margin: 0 0 10px; text-wrap: balance; }
+  p { margin: 0; max-width: 65ch; }
+  .stamp { font: 400 13px/1.4 var(--mono); color: var(--muted); margin-top: 6px; }
+  .now { background: var(--card); border: 1px solid var(--doing); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .now b { font-weight: 600; }
+  ol.tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  ol.tasks li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: start; padding: 12px 14px; border-top: 1px solid var(--line); }
+  ol.tasks li:first-child { border-top: 0; }
+  .n { font: 500 14px/1.6 var(--mono); color: var(--muted); }
+  .t small { display: block; color: var(--muted); font-size: 14px; }
+  .chip { font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; margin-top: 2px; }
+  .chip[data-s="done"] { color: var(--done); }
+  .chip[data-s="doing"] { color: var(--doing); }
+  .chip[data-s="wait"] { color: var(--wait); }
+  .chip[data-s="stop"] { color: var(--stop); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 6px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line); }
+  tr:first-child th, tr:first-child td { border-top: 0; }
+  th { font-weight: 600; width: 42%; }
+  td .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Lancar floor manager</h1>
+    <p class="stamp" id="stamp">Updated Wed 9 Dec, 18:38 MYT. Form locks Thu 10 Dec, 12:00.</p>
+  </header>
+
+  <section class="now" id="now">
+    <p><b>Now:</b> two helpers. One checks the time-shift candidate against two measurement flaws. One builds the honest test: 300 fresh mornings, rush time varying, forecast sometimes wrong.</p>
+    <p><b>Next checkpoint:</b> about 20:00, whether moving Ben's hours and app pick-ups in time beats the crew on both speed and customers kept.</p>
+  </section>
+
+  <section>
+    <h2>Tasks</h2>
+    <ol class="tasks">
+      <li><span class="n">0</span><span class="t">Checkpoint the side branch<small>Checks pass, old results reproduce exactly, commit.</small></span><span class="chip" data-s="done" id="s0">done</span></li>
+      <li><span class="n">1</span><span class="t">Can-it-win probe, mornings 1 to 30<small>Each lever switched on by hand, alone and together, against a fair crew.</small></span><span class="chip" data-s="stop" id="s1">answer: no</span></li>
+      <li><span class="n">2</span><span class="t">Floor manager core<small>Decision points, when it asks the look-ahead model, the levers that passed.</small></span><span class="chip" data-s="doing" id="s2">probe 2 running</span></li>
+      <li><span class="n">3</span><span class="t">Training and nightly retune<small>Training mornings only.</small></span><span class="chip" data-s="wait" id="s3">waiting</span></li>
+      <li><span class="n">4</span><span class="t">Freeze, then 30 fresh test mornings, once<small>Rules committed before the test runs.</small></span><span class="chip" data-s="wait" id="s4">waiting</span></li>
+      <li><span class="n">5</span><span class="t">Wire into the page<small>Alerts and log show what it decided and why, including "wait".</small></span><span class="chip" data-s="wait" id="s5">waiting</span></li>
+      <li><span class="n">6</span><span class="t">Independent review and all checks</span><span class="chip" data-s="wait" id="s6">waiting</span></li>
+      <li><span class="n">7</span><span class="t">Hand-over notes for WorkBuddy<small>Wording, guided run, film, pictures, deck, form.</small></span><span class="chip" data-s="wait" id="s7">waiting</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The bar it has to clear</h2>
+    <div class="scroll">
+    <table>
+      <tr><th>Walk-in customer, door to drink</th><td>Median lower than the same crew without Lancar, and lower on at least <span class="num">20</span> of <span class="num">30</span> test mornings</td></tr>
+      <tr><th>App customer, order placed to drink in hand</th><td>Median not longer than without Lancar</td></tr>
+      <tr><th>Customers lost</th><td>Median <span class="num">7</span> or fewer</td></tr>
+    </table>
+    </div>
+    <p class="note">If it does not clear the bar, work stops and you decide. With no answer, the live page stays as it is.</p>
+  </section>
+
+  <section>
+    <h2>What the floor manager may decide</h2>
+    <div class="scroll">
+    <table id="levers">
+      <tr><th>Tables: wait, Ben, Aina or a barista</th><td>Hook written</td></tr>
+      <tr><th>Bar lanes: in-store and app drinks, first come first served in each</th><td>To build</td></tr>
+      <tr><th>Later pick-up time for app orders when the bar is overloaded</th><td>To build</td></tr>
+      <tr><th>Aina helps the bar when nobody queues</th><td>To build, expect little</td></tr>
+      <tr><th>Bring Ben in earlier, same paid hours</th><td>Last, may be cut</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>When it asks the forecast and decides</h2>
+    <div class="scroll">
+    <table id="triggers">
+      <tr><th>Tables: 2 or more dirty in a zone, or 1 dirty with someone standing</th><td>Wait, Ben, Aina or a barista</td></tr>
+      <tr><th>Bar: a hand is free and both in-store and app drinks wait</th><td>Which drink is made next</td></tr>
+      <tr><th>A new app order arrives</th><td>The pick-up time to promise</td></tr>
+      <tr><th>Nobody queueing and drinks owed</th><td>Aina helps the bar</td></tr>
+      <tr><th>Heartbeat, every <span class="num">60</span> seconds</th><td>Get ahead of a rush</td></tr>
+      <tr><th>Start of shift</th><td>When Ben starts, when Seating B opens</td></tr>
+    </table>
+    </div>
+    <p class="note">These lines say when to ask. Whether to act is what the floor manager learns.</p>
+  </section>
+
+  <section>
+    <h2>Results so far</h2>
+    <p id="results">Probe on the 30 tuning mornings, medians. Simulated. "Walk-in" is wait to order plus order to drink, without the minute at the till.</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Arm</th><td>Lost</td><td>Walk-in, min</td><td>App order to drink, min</td><td>All customers, min</td></tr>
+      <tr><th>Crew, no Lancar</th><td class="num">26</td><td class="num">6.3</td><td class="num">6.2</td><td class="num">6.4</td></tr>
+      <tr><th>Crew with 4-then-1 lanes</th><td class="num">26</td><td class="num">4.65</td><td class="num">9.6</td><td class="num">6.4</td></tr>
+      <tr><th>Stricter crew</th><td class="num">7</td><td class="num">7.9</td><td class="num">7.2</td><td class="num">7.8</td></tr>
+      <tr><th>Lancar today</th><td class="num">5.5</td><td class="num">7.85</td><td class="num">6.45</td><td class="num">7.7</td></tr>
+      <tr><th>Lancar with lanes, Ben first</th><td class="num">3.5</td><td class="num">5.2</td><td class="num">13.45</td><td class="num">8.5</td></tr>
+    </table>
+    </div>
+    <p class="note">Trade-off curve, 225 settings between ignoring tables and always clearing them: +4 s per customer keeps 7 more customers (lost 26 to 18.5); +31 s, lost 11; +47 s, lost 8.5; +58 s, lost 3; +94 s, lost 1. No setting is faster than ignoring tables.</p>
+    <p class="note">Lanes move waiting from walk-ins to app customers; the total barely changes. Clearing tables takes hands, so no setting was faster than a crew that ignores its tables.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+Lancar
+live · 4 counts every 2 s · last 08:37:42
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+How the data travels
+
+Counts and sensor readings leave the shop as small messages. No video and no faces leave the shop.
+
+The path
+ENTERPRISE DEVICE
+Camera and sensors
+people counts, dirty tables,
+temperature, air-conditioning power
+SIMULATED
+5G CONNECTIVITY
+5G IoT gateway in the shop
+one SIM, RedCap class, no cabling
+SIMULATED
+U MOBILE NETWORK
+5G network, own lane
+a slice or private APN,
+apart from the mall’s Wi-Fi
+SIMULATED
+DESTINATION
+Lancar
+the application:
+rules, forecast, energy
+THIS PAGE
+INTERNET
+Push service
+ntfy.sh
+REAL
+MOBILE DATA
+Crew phone or watch
+anywhere on the floor;
+real once a phone is linked
+REAL
+On it
+Live numbers
+Messages received	1969 since this page opened, one every 2 simulated seconds
+Size of one message	845 bytes
+At one message every 2 s that is 3.4 kbit/s in a real shop. A sensor-class 5G link (RedCap) is enough; this is not a video stream.
+
+Link delay now	0.08 s simulated link
+Messages dropped	44 of 2013 by the simulated link
+Last alert	answered on screen in 12 s
+Where 5G fits
+Link	What travels	How often	What it needs	5G feature
+Sensors to gateway	counts, temperature, power	every 2 s	low power, many devices	RedCap devices
+Gateway to Lancar	one small message	every 2 s	steady, not shared with shoppers	a slice or private APN keeps shop traffic apart from public traffic
+Lancar to crew	an alert	a few an hour	seconds, anywhere on the floor	mobile push, no shop Wi-Fi needed
+New outlet	the whole kit	once	no IT cabling	a SIM and a gateway, no fixed line to order
+
+The 5G legs are simulated in this demo. The alert to the phone is real.
+
+Wi-Fi or 5G? Five questions
+Question	In this shop	Points to
+Does it move?	The crew phones do: across the floor and out to the walkway. The sensors do not.	mobile data for the crew leg
+Is it outdoors or spread out?	One indoor unit today. A kiosk or a second outlet has no network of its own.	5G as it grows
+How many devices?	About ten sensors behind one gateway.	either; RedCap suits sensors
+Must delivery be predictable?	Yes. A 30-second gap holds every alert (press Cut the feed and watch the Now tab). Mall Wi-Fi is shared with shoppers.	a 5G slice or private APN
+How fast must it go live?	A tenant cannot pull cable without the landlord. A SIM and a gateway work on the first day.	5G
+
+Our reading of this shop, not a measurement. The fourth question is the one that decides it.
+
+What if the link is slow?
+Own 5G lane
+Shared Wi-Fi at a busy hour
+Delay
+0.05 s
+Loss
+0 %
+Outage length
+off
+
+These numbers are assumptions you can change, not measurements.
+
+average delay 0.08 s · dropped 2 % of 2013 messages
+
+Lancar is seeing the shop as it was 0.08 s ago.
+
+A late or missing message means the alert goes out later. Change a slider and look at the Now tab: readings turn late, then unknown.

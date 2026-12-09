@@ -1,0 +1,93 @@
+Lancar
+live · 4 counts every 2 s · last 08:36:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+What changed, measured
+SIMULATED
+
+We chose the alert settings on mornings 1 to 30, then ran them once on mornings 61 to 90. These are the 61 to 90 results. On mornings 1 to 30 the median was 15.5 customers lost without Lancar and 10 with it.
+
+Customers lost per rush morning
+12.5 → 7 people
+Medians: turned away by the queue 9.5 → 5, left with no seat 2 → 2
+Drinks served per rush morning
+135.5 → 139 drinks
+median, more on 24 of 30 mornings
+Table-minutes left dirty
+425 → 360
+per rush morning, median, lower on 28 of 30 mornings
+Air-conditioning per day
+84.0 → 76.2 kWh
+9.3% less (5.7 to 11.6%), median of 30 separate whole-day runs
+
+Customers lost: lower with Lancar on 26 of 30 mornings, higher on 1, the same on 3.
+
+Customers lost on each of the 30 mornings
+without Lancar
+with live alerts
+more customers lost with Lancar
+customers lost per morning
+0
+5
+10
+15
+20
+25
+30
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+morning (seed)
+median
+12.5
+7
+
+From the stored results file.
+
+Check it in this browser
+
+Each morning (a seed) is one fixed list of customers and one crew. The simulator runs each morning twice, once without Lancar and once with live alerts, so Lancar is the one difference. We assume the crew taps On it 8 seconds after an alert, until someone times it on a real phone.
+
+Replay mornings 61 to 90 in this browser
+What it costs, and what did not improve
+Drinks take longer with Lancar: the median wait for a drink goes from 2.4 to 3.1 minutes, and the wait was longer on 30 of 30 mornings.
+Lancar does not reduce walk-outs for want of a seat: the median is 2 without and 2 with, fewer on 14 of 30 mornings and more on 7.
+The lost count leans on one assumption we set by hand: a customer who finds 14 or more people queueing does not join.
+The median wait to reach the till goes from 4.55 to 3.75 minutes.
+Lancar closes Seating B for a median of 7.1 hours a day. People spend a median of 35 person-minutes a day in a zone above 26 °C, against 0 with all units on. On 3 of 30 days the energy rules had more walk-outs than the all-units-on baseline.
+A crew that opens a second order point by itself
+
+With no Lancar, a crew that opens a second order point on its own serves about as many drinks (140 against 139 with Lancar) and loses more customers (21.5 against 7). Its tables stay dirty for 568 table-minutes against 360, and 17 of its customers leave for want of a seat, against 2 with Lancar.
+
+Method and assumptions

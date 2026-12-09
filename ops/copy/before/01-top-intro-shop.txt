@@ -1,0 +1,42 @@
+[title] Lancar · where the spare pair of hands should stand
+
+Lancar
+Team 02 · AI NXT 2026 · Challenge 01: Intelligent Visitor Flow and Space Utilisation
+
+In a rush, a café has one spare pair of hands. Lancar tells them where to stand.
+
+The shift supervisor is on the bar with their head down. Cups pile up on the tables, the queue reaches the mall walkway, and customers leave. Lancar reads four zone counts from the shop every 2 seconds, works out which zone will cost a customer first, and sends one crew member there with the reason.
+
+Play the guided run
+About 80 seconds, the same morning every time. Or press the buttons under the shop yourself.
+
+The shop
+SIMULATED
+07:51:04
+
+A camera and sensors would see this. Lancar never gets the picture, only four counts.
+
+queueing
+at the till or seated
+waiting for a drink
+has a drink, no seat
+Door screen says
+Waiting for the live feed
+Make it busy
+Sudden rush
+Mall event
+Dirty tables
+Empty zone
+Break it
+Cut the feed 90 s
+Block a sensor
+Time of day
+07:30 rush
+13:30 quiet
+11:30 lunch
+Speed
+Pause
+1x
+4x
+
+arrivals as forecast · seed 40

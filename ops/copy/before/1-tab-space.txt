@@ -1,0 +1,44 @@
+Lancar
+live · 4 counts every 2 s · last 08:37:06
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+
+Built from zone counts. Nobody is identified or followed.
+
+Queue
+4
+avg 8.3 min
+13 came in, last 15 min
+Pickup
+3
+avg 3.2 min
+16 came in, last 15 min
+Seating
+7
+avg 14.8 min
+8 came in, last 15 min
+A 4 · B 3
+Standing with no table
+1
+50% of drink buyers sat down
+Queue
+Pickup
+Seating A
+Seating B
+06:40
+07:10
+07:40
+08:10
+08:40
+share of the zone in use, 5-minute average
+0 to 100%
+40% or more of the tables are dirty and waiting to be cleaned
+queue over its 8 places
+
+Seating A was 42% used in the last hour.
+
+Seating B was 37% used in the last hour.

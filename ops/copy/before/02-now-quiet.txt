@@ -1,0 +1,77 @@
+Lancar
+live · 4 counts every 2 s · last 07:51:04
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	What the counts say	Sent there
+
+Queue
+counted 07:51:04
+	0	OK	
+room for 8 inside · wait 0 min
+	
+
+Pickup
+counted 07:51:04
+	0	OK	
+0 drinks waiting · 0 standing, no seat
+	
+
+Seating A
+counted 07:51:04
+	1	OK	
+5 clean tables free · 0 dirty
+	
+
+Seating B
+counted 07:51:04
+	0	OK	
+5 clean tables free · 0 dirty
+	
+
+All tables
+	1	OK	
+10 clean tables free · 0 dirty · 0 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+from 08:20
+What Lancar did
+
+Nothing yet. Lancar speaks when a zone is about to cost a customer.
+
+Answer times are real seconds. While an alert is waiting, the shop runs at real speed.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	0	0
+Customers lost	0	0
+turned away by the queue	0	0
+left with no seat	0	0
+Drinks served	3	3
+Table-minutes left dirty	0	0
+Air-conditioning, kWh	2.0	2.0
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Crew phone
+ON SCREEN
+
+One alert, to one person, with the reason.
+
+No alert right now.
+ Answer for me after 12 s
+Use a real phone
+
+Sends the alert over the internet to a phone you scan in.

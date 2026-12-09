@@ -1,0 +1,97 @@
+Lancar
+live · 4 counts every 2 s · last 08:18:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	What the counts say	Sent there
+
+Queue
+counted 08:18:54
+	8	BUSY	
+room for 8 inside · wait 4.7 min
+	
+
+Pickup
+counted 08:18:54
+	4	OK	
+3 drinks waiting · 1 standing, no seat
+	
+
+Seating A
+counted 08:18:54
+	3	ACT NOW	
+0 clean tables free · 3 dirty
+	Chong
+asked 08:18
+
+Seating B
+counted 08:18:54
+	3	BUSY	
+0 clean tables free · 2 dirty
+	
+
+All tables
+	6	ACT NOW	
+0 clean tables free · 5 dirty · 1 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+from 08:20
+
+To the supervisor, 08:16. Queue is 9, 1 past the door. The bar has 4 drinks ordered and not yet handed over, so a second order point would only move the crowd to pickup. Everyone stays where they are: the bar needs every hand it has.
+
+What Lancar did
+08:18:54
+Clear tables · Seating A
+to Chong
+3 dirty tables, 1 person waiting for a seat. Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes; drinks slow down while Chong is away.
+waiting
+08:16:12
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 4 drinks ordered and not yet handed over, so a second order point would only move the crowd to pickup.
+08:10:40
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. Nobody is spare to take orders along the queue.
+
+Answer times are real seconds. While an alert is waiting, the shop runs at real speed.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	8	8
+Customers lost	0	0
+turned away by the queue	0	0
+left with no seat	0	0
+Drinks served	23	23
+Table-minutes left dirty	25	25
+Air-conditioning, kWh	4.5	4.5
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Crew phone
+ON SCREEN
+
+One alert, to one person, with the reason.
+
+Lancar · 08:18:54 · for Chong
+Clear tables · Seating A
+3 dirty tables, 1 person waiting for a seat.
+Why you: Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes; drinks slow down while Chong is away.
+On it
+waiting 0 s · passes to the next person at 30 s
+ Answer for me after 12 s
+Use a real phone
+
+Sends the alert over the internet to a phone you scan in.

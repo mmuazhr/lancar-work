@@ -1,0 +1,85 @@
+Lancar
+live · 4 counts every 2 s · last 08:37:30
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+The day ahead, hour by hour
+TRAINED ON PUBLIC SALES DATA
+Normal day
+Mall event
+Wed
+9 Dec
+Thu
+10 Dec
+Fri
+11 Dec
+Sat
+12 Dec
+Sun
+13 Dec
+Mon
+14 Dec
+Tue
+15 Dec
+rush level
+12
+06
+23
+07
+45
+08
+44
+09
+44
+10
+24
+11
+18
+12
+18
+13
+19
+14
+17
+15
+18
+16
+20
+17
+19
+18
+16
+19
+3
+20
+
+Busiest: 08:00–10:00, about 89 orders.
+
+Stand-in until the forecast owner's model lands. Real model, real test, small feature set.
+
+Roster for Wed 9 Dec
+Hour	Orders expected	Crew needed	Crew planned	Change
+06:00	12	2	2	—
+07:00	23	3	4	1 more than needed
+08:00	45	5	4	+1 part-timer
+09:00	44	5	4	+1 part-timer
+10:00	44	5	4	+1 part-timer
+11:00	24	3	4	1 more than needed
+12:00	18	2	4	2 more than needed
+13:00	18	2	4	2 more than needed
+14:00	19	2	4	2 more than needed
+15:00	17	2	4	2 more than needed
+16:00	18	2	4	2 more than needed
+17:00	20	3	4	1 more than needed
+18:00	19	2	4	2 more than needed
+19:00	16	2	4	2 more than needed
+20:00	3	2	4	2 more than needed
+
+3 part-timer hours to add, 19 hours over-rostered.
+
+Checked on 28 days the model never saw. It flagged 55 of the 72 rush hours (copying the same hour last week flags 40) and raised 29 false alarms. The crew number it leads to was right for 62% of hours and within one person for 86%. Single hours at one small shop are noisy: hour by hour it is off by 39% of orders, against 45% for copying the same hour last week. That is why the roster keeps a spare hand in rush hours and live alerts cover the rest.
+
+Approve roster

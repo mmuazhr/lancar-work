@@ -1,0 +1,97 @@
+Lancar
+live · 4 zones every 2 s · last 08:18:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	From the counts	Sent there
+
+Queue
+counted 08:18:54
+	8	BUSY	
+8 places inside · wait 4.7 min
+	
+
+Pickup
+counted 08:18:54
+	4	OK	
+3 drinks waiting · 1 standing, no seat
+	
+
+Seating A
+counted 08:18:54
+	3	ACT NOW	
+0 clean tables free · 3 dirty
+	
+
+Seating B
+counted 08:18:54
+	3	BUSY	
+0 clean tables free · 2 dirty
+	Ben
+sent 08:22
+
+All tables
+	6	ACT NOW	
+0 clean tables free · 5 dirty · 1 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+at Seating B
+What Lancar did
+08:24:06
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 3 drinks waiting, so taking orders along the queue would only move the crowd to pickup. 3 notes since 08:10, this is the latest.
+08:22:42
+Clear tables · Seating B
+to Ben
+3 dirty tables, 0 clean tables left. Ben is the floater, so Dina stays on the bar.
+answered in 8 s · by the page, nobody tapped
+3 dirty → 0 in 3 min 20 s
+08:18:54
+Clear tables · Seating A
+to Chong
+3 dirty tables, 1 person waiting for a seat. Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes. Drinks slow down while Chong is away.
+answered in 8 s · by the page, nobody tapped
+3 dirty → 0 in 2 min 20 s, 1 standing → 0
+
+The shop runs faster than real time, except while an alert is waiting, so answer times are real seconds.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	7	7
+Customers lost	0	1
+did not join the queue	0	0
+left with no seat	0	1
+Drinks served	38	38
+Table-minutes left dirty	64	91
+Air-conditioning, kWh	5.8	5.8
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Crew phone
+ON SCREEN
+
+Each alert goes to one person and gives the reason.
+
+Lancar · 08:22:42
+Clear tables · Seating B
+Ben is on the way · answered in 8 s
+ Answer for me after 8 s
+Use a real phone
+
+Scan the QR code with a phone and the alert goes to it over the internet.
+
+Door screen says
+Waiting for the live feed

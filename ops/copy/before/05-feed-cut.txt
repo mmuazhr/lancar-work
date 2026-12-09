@@ -1,0 +1,94 @@
+Lancar
+live · 4 counts every 2 s · last 08:32:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	What the counts say	Sent there
+
+Queue
+counted 08:32:54
+	6	BUSY	
+room for 8 inside · wait 4 min
+	
+
+Pickup
+counted 08:32:54
+	3	OK	
+3 drinks waiting · 0 standing, no seat
+	
+
+Seating A
+counted 08:32:54
+	5	BUSY	
+1 clean table free · 0 dirty
+	
+
+Seating B
+counted 08:32:54
+	3	BUSY	
+0 clean tables free · 2 dirty
+	
+
+All tables
+	8	BUSY	
+1 clean table free · 2 dirty · 0 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+What Lancar did
+08:32:54
+Feed lost
+to the supervisor
+No reading from the shop for 30 s. Lancar holds its alerts and shows the last counts, marked unknown.
+08:24:06
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 3 drinks ordered and not yet handed over, so a second order point would only move the crowd to pickup.
+08:22:42
+Clear tables · Seating B
+to Ben
+3 dirty tables, 0 clean tables left. Ben is the floater, so Dina stays on the bar.
+on it in 12 s · answered automatically, nobody tapped
+3 dirty → 0 in 3 min 20 s
+08:18:54
+Clear tables · Seating A
+to Chong
+3 dirty tables, 1 person waiting for a seat. Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes; drinks slow down while Chong is away.
+on it in 12 s · answered automatically, nobody tapped
+3 dirty → 0 in 2 min 20 s, 1 standing → 0
+08:16:12
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 4 drinks ordered and not yet handed over, so a second order point would only move the crowd to pickup.
+08:10:40
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. Nobody is spare to take orders along the queue.
+
+Answer times are real seconds. While an alert is waiting, the shop runs at real speed.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	6	6
+Customers lost	0	1
+turned away by the queue	0	0
+left with no seat	0	1
+Drinks served	38	38
+Table-minutes left dirty	67	96
+Air-conditioning, kWh	5.9	5.9
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Door screen says
+Waiting for the live feed

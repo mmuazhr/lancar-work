@@ -1,0 +1,9 @@
+[title] Lancar door screen · Team 02
+
+Tables free
+Seating A and Seating B each have 3 clean tables
+No wait to order, drink about 2 minutes after
+updated 07:50
+SIMULATED
+
+This screen is running its own simulated shop. Open the demo page in another tab of this browser and this screen follows it.

@@ -1,0 +1,23 @@
+  base: served=53 turned_away=14 walkouts=0 lost=14 dirty_table_min=74 kwh=13.4
+  [    0s 06:50:02] 06:50. Nobody has sat in Seating B yet
+        Lancar closed the zone and eased its air-conditioning. The table under the board counts the kWh against the same morning with all units on.
+  [   10s 07:00:00] 07:00. The forecast says 45 orders in the 08:00 hour
+        Above 35 an hour counts as a rush. Lancar reopens Seating B now, so the zone is cool before the first customer sits there.
+  [   16s 07:06:00] Ben, the floater, clocks in at 08:20
+        Until then Aina is on the till, Chong and Dina are on the bar, and nobody is spare.
+  [ 21.4s 08:22:04] 08:22. A lecture next door ends
+        Customers arrive at 2.5 times the forecast. Ben is the one spare pair of hands.
+  [ 27.5s 08:26:38] 08:26. Lancar sends Ben to the queue
+        Queue is 9, 1 past the door. Ben is the floater, so Chong and Dina stay on the bar.
+  [ 40.5s 08:29:30] The same morning without Lancar
+        In the queue now: 7 with Lancar, 11 without. Once 14 people are queueing, newcomers walk past the shop.
+  [ 51.2s 08:34:50] 08:34. Next, Ben to Seating A
+        3 dirty tables, 1 clean table left. Ben is the floater, so Chong and Dina stay on the bar.
+  [ 63.5s 08:39:18] Each alert gets a measured result
+        Seating A: 3 dirty → 0 in 4 min 20 s. Lancar reads it from the same counts that raised the alert.
+  [ 68.5s 08:39:48] The link to the shop drops
+        After 30 seconds with no count, Lancar marks each zone unknown, keeps the last numbers on screen and holds its alerts. The door screen stops sending customers to tables.
+  [   77s 08:41:04] The link is back
+        Counts are 2 seconds old again. A small message every 2 seconds on the shop's own 5G lane is the part of this that shared mall Wi-Fi can not promise.
+  [   82s 08:43:34] 30 mornings, and what got worse
+        This morning the shop lost 8 customers with Lancar and 14 without. Results holds 30 simulated mornings like it. Press Replay there to run them in this browser, or go back to Now and press the buttons under the shop.

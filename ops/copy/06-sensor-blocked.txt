@@ -1,0 +1,88 @@
+Lancar
+live · 4 zones every 2 s · last 08:35:54
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	From the counts	Sent there
+
+Queue
+counted 08:35:54
+	4	OK	
+8 places inside · wait 4.2 min
+	
+
+Pickup
+counted 08:35:54
+	3	OK	
+2 drinks waiting · 1 standing, no seat
+	
+
+Seating A
+counted 08:35:54
+	4	BUSY	
+0 clean tables free · 2 dirty
+	
+
+Seating B
+counted 08:35:54
+	3	BUSY	
+0 clean tables free · 2 dirty
+	
+
+All tables
+	7	ACT NOW	
+0 clean tables free · 4 dirty · 1 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+What Lancar did
+08:35:54
+Sensor blocked · Seating B
+to the supervisor
+Seating B keeps its last count, marked unknown. Lancar sends no alert on it and leaves its air-conditioning as it is.
+08:32:54
+Feed lost
+to the supervisor
+No reading from the shop for 30 s. Lancar holds its alerts and shows the last counts, marked unknown.
+back after 1 min 30 s
+08:24:06
+At capacity · Queue
+to the supervisor
+Queue is 9, 1 past the door. The bar has 3 drinks waiting, so taking orders along the queue would only move the crowd to pickup. 3 notes since 08:10, this is the latest.
+08:22:42
+Clear tables · Seating B
+to Ben
+3 dirty tables, 0 clean tables left. Ben is the floater, so Dina stays on the bar.
+answered in 8 s · by the page, nobody tapped
+3 dirty → 0 in 3 min 20 s
+08:18:54
+Clear tables · Seating A
+to Chong
+3 dirty tables, 1 person waiting for a seat. Ben's shift starts at 08:20 and Aina stays on the till, so a barista goes. Drinks slow down while Chong is away.
+answered in 8 s · by the page, nobody tapped
+3 dirty → 0 in 2 min 20 s, 1 standing → 0
+
+The shop runs faster than real time, except while an alert is waiting, so answer times are real seconds.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	5	5
+Customers lost	0	1
+did not join the queue	0	0
+left with no seat	0	1
+Drinks served	42	41
+Table-minutes left dirty	78	107
+Air-conditioning, kWh	6.2	6.2
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.

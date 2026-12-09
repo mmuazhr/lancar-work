@@ -1,0 +1,77 @@
+Lancar
+live · 4 zones every 2 s · last 07:50:00
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Zone	People	State	From the counts	Sent there
+
+Queue
+counted 07:50:00
+	0	OK	
+8 places inside · wait 0 min
+	
+
+Pickup
+counted 07:50:00
+	1	OK	
+1 drinks waiting · 0 standing, no seat
+	
+
+Seating A
+counted 07:50:00
+	1	OK	
+5 clean tables free · 0 dirty
+	
+
+Seating B
+counted 07:50:00
+	0	OK	
+5 clean tables free · 0 dirty
+	
+
+All tables
+	1	OK	
+10 clean tables free · 0 dirty · 0 standing, no seat
+
+Crew
+	
+Till
+Aina
+Bar
+Chong
+Dina
+Floor
+Ben
+from 08:20
+What Lancar did
+
+Nothing yet. Lancar sends an alert when a zone is about to cost a customer.
+
+The shop runs faster than real time, except while an alert is waiting, so answer times are real seconds.
+
+This shift so far
+SIMULATED
+	With Lancar	Without
+In the queue right now	0	0
+Customers lost	0	0
+did not join the queue	0	0
+left with no seat	0	0
+Drinks served	3	3
+Table-minutes left dirty	0	0
+Air-conditioning, kWh	2.0	2.0
+
+Without: the same customers and crew, no alerts, every air-conditioning unit on, run alongside in this browser.
+
+Crew phone
+ON SCREEN
+
+Each alert goes to one person and gives the reason.
+
+No alert right now.
+ Answer for me after 8 s
+Use a real phone
+
+Scan the QR code with a phone and the alert goes to it over the internet.

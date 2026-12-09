@@ -1,0 +1,26 @@
+Lancar
+live · 4 zones every 2 s · last 08:37:18
+Now
+Results
+Space
+Energy
+Plan ahead
+5G link
+Air-conditioning by zone
+STAND-IN RULES
+SIMULATED SENSORS
+ Let Lancar run the air-conditioning
+Zone	People	AC	Set to	Now	Draw	Why
+Queue	5	on	24 °C	24.9 °C	1.2 kW	in use
+Pickup	3	on	24 °C	24.4 °C	1.2 kW	in use
+Seating A	3	on	24 °C	24.4 °C	1.6 kW	in use
+Seating B	3	on	24 °C	24.4 °C	1.6 kW	in use
+All units on: 6.30 kWh
+With Lancar: 6.30 kWh
+Saved so far: 0.00 kWh (0%)
+
+Compared with every unit left on at 24 °C, the baseline in this simulation. We have not put a ringgit or CO₂ figure on these kWh yet.
+
+What Lancar changed
+
+Nothing yet. Seating B closes after it has been empty for 5 minutes, Seating A has room and no rush is forecast.

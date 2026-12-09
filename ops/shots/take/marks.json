@@ -1,0 +1,62 @@
+{
+ "fps": 2,
+ "frames": 176,
+ "marks": [
+  [
+   0,
+   "0.0",
+   "06:50. Nobody has sat in Seating B yet"
+  ],
+  [
+   19,
+   "9.5",
+   "07:00. The forecast says 45 orders in the 08:00 hour"
+  ],
+  [
+   31,
+   "15.5",
+   "Ben, the floater, clocks in at 08:20"
+  ],
+  [
+   42,
+   "21.0",
+   "08:22. A lecture next door ends"
+  ],
+  [
+   55,
+   "27.5",
+   "08:26. Lancar sends Ben to the queue"
+  ],
+  [
+   80,
+   "40.0",
+   "The same morning without Lancar"
+  ],
+  [
+   102,
+   "51.0",
+   "08:34. Next, Ben to Seating A"
+  ],
+  [
+   126,
+   "63.0",
+   "Each alert gets a measured result"
+  ],
+  [
+   136,
+   "68.0",
+   "The link to the shop drops"
+  ],
+  [
+   153,
+   "76.5",
+   "The link is back"
+  ],
+  [
+   163,
+   "81.5",
+   "30 mornings, and what got worse"
+  ]
+ ],
+ "errors": []
+}

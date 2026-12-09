@@ -1,0 +1,3 @@
+[title] Lancar crew
+
+Scan the QR code on the demo screen to receive crew alerts on this phone.
