@@ -15,7 +15,9 @@ window.LancarRuns = (function () {
   // opts: { seed, minutes, scenario, alerts (bool), plan (bool), predictive (bool), roundOrders (bool), ackDelayS, rateCurve, link }
   // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics,
   // pauseUnattended, countOpenWaits;
-  // and floaterStartMin, handled here.
+  // and floaterStartMin and surgeStartMin, handled here.
+  // surgeStartMin: X starts the rush scenario's surge X minutes into the run instead of 40. Other
+  // scenarios still start at 40. The surge's size follows the forecast for the hour it starts in.
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
   // floaterStartMin: X moves the floater's shift so it starts X minutes into the run and ends the same
   // number of minutes early that it started early, so the paid time stays the same. Not given (or
@@ -46,8 +48,10 @@ window.LancarRuns = (function () {
     var link = rules && opts.link && window.LancarLink ? LancarLink.create({ seed: opts.seed, deliver: function (m) { inbox.push(m); } }) : null;
     if (link) link.set(opts.link);
     var steps = Math.round(opts.minutes * STEPS_PER_MIN);
+    var rush = opts.scenario === "rush" || opts.scenario === "lunch_rush";
+    var scenarioAt = Math.round((rush && opts.surgeStartMin != null ? opts.surgeStartMin : SCENARIO_AT_MIN) * STEPS_PER_MIN);
     for (var i = 0; i < steps; i++) {
-      if (opts.scenario && i === SCENARIO_AT_MIN * STEPS_PER_MIN) sim.scenario(opts.scenario);
+      if (opts.scenario && i === scenarioAt) sim.scenario(opts.scenario);
       sim.step();
       if (!rules) continue;
       var msg = sim.zoneState(), now = LancarRules.seconds(msg.t);

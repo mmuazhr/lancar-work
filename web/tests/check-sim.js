@@ -465,5 +465,27 @@ function pickupTimes(extra) {
   check("runOne passes countOpenWaits on", "open_walkin" in one({ countOpenWaits: true }) && !("open_walkin" in one({})));
 }
 
+// surgeStartMin moves the rush scenario's surge; the customers due before it are the same.
+{
+  const R = ctx.LancarRuns;
+  const one = (extra) => JSON.stringify(R.runOne(Object.assign({ seed: 5003, minutes: 180, scenario: "rush", alerts: true, onlineShare: LancarSim.APP_SHARE, extraMetrics: true }, extra)));
+  check("surgeStartMin 40 is the usual rush morning", one({ surgeStartMin: 40 }) === one({}));
+  check("surgeStartMin 70 is a different morning", one({ surgeStartMin: 70 }) !== one({}));
+  check("surgeStartMin 70: the first 40 minutes are the usual rush morning's", one({ surgeStartMin: 70, minutes: 40 }) === one({ minutes: 40 }));
+  check("surgeStartMin 70: up to minute 70 nothing differs from a morning with no surge", one({ surgeStartMin: 70, minutes: 70 }) === one({ scenario: undefined, minutes: 70 }));
+  check("...and by minute 90 the surge has changed the morning", one({ surgeStartMin: 70, minutes: 90 }) !== one({ scenario: undefined, minutes: 90 }));
+  // Arrivals in the first 40 minutes, step by step, from the simulator the same way runOne drives it.
+  const arrivals = (at) => {
+    const s = LancarSim.create({ seed: 5003, onlineShare: LancarSim.APP_SHARE }), out = [];
+    for (let i = 0; i < 30 * 180; i++) {
+      if (i === at * 30) s.scenario("rush");
+      s.step();
+      if (i < 30 * 40) { const z = s.zoneState().zones; out.push(z[0].in_total + "/" + z[1].in_total + "/" + s.metrics().turned_away); }
+    }
+    return out.join(",");
+  };
+  check("surgeStartMin 70: the same arrivals before minute 40 as the usual rush", arrivals(70) === arrivals(40));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);
