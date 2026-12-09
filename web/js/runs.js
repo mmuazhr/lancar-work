@@ -15,7 +15,7 @@ window.LancarRuns = (function () {
   // opts: { seed, minutes, scenario, alerts (bool), plan (bool), predictive (bool), roundOrders (bool), ackDelayS, rateCurve, link }
   // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics,
   // pauseUnattended, countOpenWaits;
-  // and floaterStartMin and surgeStartMin, handled here.
+  // and floaterStartMin, surgeStartMin and extraCrew, handled here.
   // surgeStartMin: X starts the rush scenario's surge X minutes into the run instead of 40. Other
   // scenarios still start at 40. The surge's size follows the forecast for the hour it starts in.
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
@@ -34,9 +34,22 @@ window.LancarRuns = (function () {
     });
   }
 
+  // extraCrew: [{ name, role, fromMin, untilMin }] people added to the crew for this run only.
+  // fromMin and untilMin are minutes into the run; with no untilMin they stay to the end. They are
+  // added after floaterStartMin, so their hours are never moved. Not given: the crew is as before.
+  function addExtraCrew(crew, opts) {
+    var startS = opts.startS == null ? LancarSim.DEFAULT_START_S : opts.startS;
+    return crew.concat(opts.extraCrew.map(function (x) {
+      var c = { name: x.name, role: x.role, from_s: startS + (x.fromMin || 0) * 60 };
+      if (x.untilMin != null) c.until_s = startS + x.untilMin * 60;
+      return c;
+    }));
+  }
+
   function runOne(opts) {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
     if (opts.floaterStartMin != null) crew = shiftFloater(crew, opts);
+    if (opts.extraCrew) crew = addExtraCrew(crew, opts);
     var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, onlineShare: opts.onlineShare, roundsAlways: opts.roundsAlways, appDineIn: opts.appDineIn,
       barLanes: opts.barLanes, appPacing: opts.appPacing, tillHelpsBar: opts.tillHelpsBar, extraMetrics: opts.extraMetrics,
       pauseUnattended: opts.pauseUnattended, countOpenWaits: opts.countOpenWaits });
@@ -160,5 +173,5 @@ window.LancarRuns = (function () {
     return out;
   }
 
-  return { runOne: runOne, compare: compare, compareLinks: compareLinks, plannedCrew: plannedCrew, shiftFloater: shiftFloater, ARMS: ARMS, KEYS: KEYS };
+  return { runOne: runOne, compare: compare, compareLinks: compareLinks, plannedCrew: plannedCrew, shiftFloater: shiftFloater, addExtraCrew: addExtraCrew, ARMS: ARMS, KEYS: KEYS };
 })();

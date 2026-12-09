@@ -510,5 +510,29 @@ function pickupTimes(extra) {
   check("without extraMetrics there is no app_on_time_share", !("app_on_time_share" in LancarSim.create({ seed: 5004, onlineShare: LancarSim.APP_SHARE }).metrics()));
 }
 
+// extraCrew adds people for one run, with hours in minutes into the run.
+{
+  const R = ctx.LancarRuns, start = LancarSim.DEFAULT_START_S;
+  const crew = R.addExtraCrew(LancarSim.defaultCrew(start), { extraCrew: [{ name: "Faiz", role: "floater", fromMin: 40, untilMin: 100 }] });
+  const s = LancarSim.create({ seed: 7, crew });
+  let first = null, last = null, size = 0;
+  for (let i = 0; i < 30 * 180; i++) {
+    s.step();
+    const st = s.state(), f = st.crew.find((c) => c.name === "Faiz");
+    size = st.crew.length;
+    if (!f.on_break) { if (first === null) first = st.now_s; last = st.now_s; }
+  }
+  check("extraCrew: the crew has five people", size === 5 && crew.map((c) => c.name).join() === "Aina,Chong,Dina,Ben,Faiz", crew.map((c) => c.name).join());
+  check("extraCrew: the extra person is on the floor from minute 40 to minute 100", first === start + 40 * 60 && last === start + 100 * 60 - 2, (first - start) / 60 + " to " + (last - start + 2) / 60 + " min");
+  const full = R.addExtraCrew(LancarSim.defaultCrew(start), { extraCrew: [{ name: "Faiz", role: "floater" }] });
+  check("extraCrew: with no untilMin the extra person stays to the end", full[4].from_s === start && !("until_s" in full[4]));
+  const moved = R.addExtraCrew(R.shiftFloater(LancarSim.defaultCrew(start), { minutes: 180, floaterStartMin: 30 }), { extraCrew: [{ name: "Faiz", role: "floater", fromMin: 50 }] });
+  check("extraCrew: an extra floater starting at minute 50 is not moved by floaterStartMin", moved[4].from_s === start + 50 * 60 && moved[3].from_s === start + 30 * 60);
+  const one = (extra) => R.runOne(Object.assign({ seed: 7, minutes: 180, scenario: "rush", alerts: false, onlineShare: LancarSim.APP_SHARE }, extra));
+  const four = one({}), five = one({ extraCrew: [{ name: "Faiz", role: "floater" }] });
+  check("extraCrew: an extra full-shift floater serves at least as many drinks", five.served >= four.served, four.served + " -> " + five.served);
+  check("extraCrew: an empty list is the usual morning", JSON.stringify(one({ extraCrew: [] })) === JSON.stringify(four));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);
