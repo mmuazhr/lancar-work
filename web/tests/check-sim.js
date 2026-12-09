@@ -419,5 +419,51 @@ function pickupTimes(extra) {
   check("runOne passes pauseUnattended on", one({ pauseUnattended: true }) !== one({}));
 }
 
+// countOpenWaits: the customers still waiting at the end join the averages with their wait so far.
+// The waits are rebuilt from the outside: a walk-in reaches pick-up the step they order, an app
+// customer the step they walk in; whoever is still there without a seat to wait for holds no drink.
+// (Customers still waiting have often waited less than the average so far, so counting them can
+// lower an average as well as raise it; the check is that each average is exactly the served
+// customers plus the open ones.)
+{
+  function morning(open, extra) {
+    const s = LancarSim.create(Object.assign({ seed: 5002, onlineShare: LancarSim.APP_SHARE, extraMetrics: true, countOpenWaits: open }, extra));
+    const firstSeen = {};
+    for (let i = 0; i < 30 * 60; i++) { // read 60 minutes in, inside the surge, while many are still waiting
+      if (i === RUSH_AT) s.scenario("rush");
+      s.step();
+      const st = s.state();
+      for (const p of st.pickup) if (firstSeen[p.id] == null) firstSeen[p.id] = st.now_s;
+    }
+    return { s, st: s.state(), m: s.metrics(), tot: s.totals(), z: s.zoneState().zones, firstSeen };
+  }
+  const off = morning(false), on = morning(true);
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const st = on.st, now = st.now_s;
+  const waiting = st.pickup.filter((p) => !p.seat_wait);
+  const walkOpen = waiting.filter((p) => !p.app), appOpen = waiting.filter((p) => p.app);
+  const queueSum = st.queue.reduce((a, q) => a + q.waited_s, 0);
+  const reached = on.z[1].in_total - on.m.app_served - appOpen.length + (st.atTill ? 1 : 0) + (st.order2 ? 1 : 0); // walk-ins who reached the till
+  const walkServed = on.m.served - on.m.app_served;
+  const expect = {
+    wait_min_avg: r1((on.tot.queue_min * 60 + queueSum) / (reached + st.queue.length) / 60),
+    drink_min_avg: r1((on.tot.drink_min * 60 + walkOpen.reduce((a, p) => a + now - on.firstSeen[p.id], 0)) / (walkServed + walkOpen.length) / 60),
+    app_wait_min_avg: r1((on.tot.app_min * 60 + appOpen.reduce((a, p) => a + now - on.firstSeen[p.id], 0)) / (on.m.app_served + appOpen.length) / 60)
+  };
+  const got = { wait_min_avg: on.m.wait_min_avg, drink_min_avg: on.m.drink_min_avg, app_wait_min_avg: on.m.app_wait_min_avg };
+  check("countOpenWaits: the same morning, only the averages and two counts differ", JSON.stringify(Object.assign({}, on.m, got, { app_total_min_avg: 0, open_walkin: undefined, open_app: undefined })) === JSON.stringify(Object.assign({}, off.m, got, { app_total_min_avg: 0 })));
+  check("countOpenWaits: each average is the served customers plus the open ones, waits so far", JSON.stringify(got) === JSON.stringify(expect), JSON.stringify(got) + " vs " + JSON.stringify(expect));
+  check("countOpenWaits: someone was still waiting at the end", st.queue.length + walkOpen.length + appOpen.length > 0, st.queue.length + " queueing, " + walkOpen.length + " walk-ins and " + appOpen.length + " app customers at pick-up");
+  check("countOpenWaits: open_walkin counts the queue, the till, the handheld and walk-ins with no drink", on.m.open_walkin === st.queue.length + (st.atTill ? 1 : 0) + (st.order2 ? 1 : 0) + walkOpen.length, String(on.m.open_walkin));
+  check("countOpenWaits: open_app counts app orders received and not handed over", on.m.open_app === on.m.app_orders - on.m.app_served && on.m.open_app >= appOpen.length, on.m.open_app + " of " + on.m.app_orders);
+  check("countOpenWaits: app order-to-drink counts the open orders too", off.m.app_total_min_avg !== on.m.app_total_min_avg || on.m.open_app === 0, off.m.app_total_min_avg + " -> " + on.m.app_total_min_avg);
+  const paced = morning(true, { appPacing: { owed: 3 } });
+  check("countOpenWaits: an app order pushed back and not yet at the bar is still open", paced.m.open_app > paced.m.app_orders - paced.m.app_served, paced.m.open_app + " > " + (paced.m.app_orders - paced.m.app_served));
+  check("without countOpenWaits the metrics keep their old shape", !("open_walkin" in off.m) && !("open_app" in off.m));
+  const R = ctx.LancarRuns;
+  const one = (extra) => R.runOne(Object.assign({ seed: 5002, minutes: 180, scenario: "rush", alerts: true, onlineShare: LancarSim.APP_SHARE }, extra));
+  check("runOne passes countOpenWaits on", "open_walkin" in one({ countOpenWaits: true }) && !("open_walkin" in one({})));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);

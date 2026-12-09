@@ -65,6 +65,14 @@ window.LancarSim = (function () {
   //     new drinks only start while there are more hands than drinks on the go, and a hand that comes
   //     back counts towards the oldest drinks first. With tillHelpsBar, the till person takes over a
   //     standing drink instead of starting a new one.
+  //   countOpenWaits: true  metrics() also counts the customers still waiting when it is read, with
+  //     their wait so far: walk-ins still in the queue join the queue average (one already at the till
+  //     or the handheld was counted when they reached it); walk-ins who have ordered and hold no drink
+  //     yet join the order-to-drink average; app customers who have walked in and hold no drink yet
+  //     join the in-shop average; app orders the shop has received (pushed ones included) and not yet
+  //     handed over join app_total_min_avg (with extraMetrics), from the time the customer ordered.
+  //     open_walkin: walk-ins in the queue, at the till or handheld, or ordered with no drink in hand.
+  //     open_app: app orders received and not yet handed over.
   //   extraMetrics: true  Adds app_total_min_avg (app customers: order placed to drink in hand)
   //     and pickup_pushed_min (minutes of pick-up time pushed back that morning, all customers told
   //     added together) to metrics(). Off by default so earlier results stay as they were.
@@ -163,6 +171,7 @@ window.LancarSim = (function () {
     var tillHelps = opts.tillHelpsBar === true;
     var tillSlot = null; // the drink the till person is making, while she helps the bar
     var pauseIdle = opts.pauseUnattended === true;
+    var countOpen = opts.countOpenWaits === true;
     var paceK = opts.appPacing && opts.appPacing.owed > 0 ? Number(opts.appPacing.owed) : 0;
     var stubbornShare = paceK && opts.appPacing.stubbornShare > 0 ? Math.min(Number(opts.appPacing.stubbornShare), 1) : 0;
     var paceRng = paceK ? LancarRng.create((seed ^ 0x2C1B3C6D) >>> 0) : null; // its own stream: who ignores the new time
@@ -608,6 +617,7 @@ window.LancarSim = (function () {
         var p = shelf[s];
         if (now < p.collect_at_s) continue;
         shelf.splice(s, 1);
+        p.handed_s = now;
         acc.served++;
         if (p.app) { acc.app_served++; acc.app_wait_s += now - p.arrived_s; acc.app_total_s += now - p.app_order_s; } // an app customer's wait starts when they walk in
         else acc.drink_s += now - p.ordered_s;
@@ -711,11 +721,31 @@ window.LancarSim = (function () {
       return { t: iso(now), outlet: "demo-1", source: "simulated", zones: zones, sensors: sensorsOut };
     }
 
+    // countOpenWaits: the customers still waiting right now, and their waits so far (see the top of the file).
+    function openWaits() {
+      var o = { wait_s: 0, wait_n: 0, drink_s: 0, drink_n: 0, app_wait_s: 0, app_wait_n: 0, app_total_s: 0, app_total_n: 0 };
+      if (!countOpen) return o;
+      for (var i = 0; i < queue.length; i++) { o.wait_s += now - queue[i].joined_s; o.wait_n++; }
+      for (var j = 0; j < pickup.length; j++) {
+        var c = pickup[j];
+        if (c.stage !== "wait_drink") continue;
+        if (c.app) { o.app_wait_s += now - c.arrived_s; o.app_wait_n++; }
+        else { o.drink_s += now - c.ordered_s; o.drink_n++; }
+      }
+      for (var k = 0; k < manifest.length; k++) {
+        var a = manifest[k];
+        if (a.app && a.app_order_s != null && a.handed_s == null && a.arrive_s >= 0) { o.app_total_s += now - a.app_order_s; o.app_total_n++; }
+      }
+      o.walkin = o.wait_n + (atTill ? 1 : 0) + (order2 ? 1 : 0) + o.drink_n;
+      return o;
+    }
+
     function metrics() {
+      var o = openWaits(), walkServed = acc.served - acc.app_served;
       var m = {
         served: acc.served,
-        wait_min_avg: acc.till_count ? round1(acc.wait_s / acc.till_count / 60) : 0,   // queue: join to reaching the till
-        drink_min_avg: acc.served - acc.app_served ? round1(acc.drink_s / (acc.served - acc.app_served) / 60) : 0, // counter orders: order placed to drink in hand
+        wait_min_avg: acc.till_count + o.wait_n ? round1((acc.wait_s + o.wait_s) / (acc.till_count + o.wait_n) / 60) : 0,   // queue: join to reaching the till
+        drink_min_avg: walkServed + o.drink_n ? round1((acc.drink_s + o.drink_s) / (walkServed + o.drink_n) / 60) : 0, // counter orders: order placed to drink in hand
         dirty_table_min: round1(acc.dirty_s / 60),
         standing_min: round1(acc.standing_s / 60),
         walkouts: acc.walkouts,
@@ -727,10 +757,11 @@ window.LancarSim = (function () {
       if (extraMetrics) m.pickup_pushed_min = round1(acc.pushed_s / 60);
       if (onlineShare) {
         m.app_orders = acc.app_orders; m.app_served = acc.app_served;
-        m.app_wait_min_avg = acc.app_served ? round1(acc.app_wait_s / acc.app_served / 60) : 0; // walking in to drink in hand
+        m.app_wait_min_avg = acc.app_served + o.app_wait_n ? round1((acc.app_wait_s + o.app_wait_s) / (acc.app_served + o.app_wait_n) / 60) : 0; // walking in to drink in hand
         m.app_late = acc.app_late; // walked in before the drink was ready
-        if (extraMetrics) m.app_total_min_avg = acc.app_served ? round1(acc.app_total_s / acc.app_served / 60) : 0; // ordering on the app to drink in hand
+        if (extraMetrics) m.app_total_min_avg = acc.app_served + o.app_total_n ? round1((acc.app_total_s + o.app_total_s) / (acc.app_served + o.app_total_n) / 60) : 0; // ordering on the app to drink in hand
       }
+      if (countOpen) { m.open_walkin = o.walkin; m.open_app = o.app_total_n; }
       return m;
     }
 
