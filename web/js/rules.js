@@ -70,6 +70,7 @@ window.LancarRules = (function () {
     opts = opts || {};
     var roster = opts.crew || LancarSim.defaultCrew(); // [{ name, role, from_s }]
     var predictive = !!opts.predictive;
+    var queueRoom = opts.queueRoom == null ? QUEUE_ROOM : opts.queueRoom; // another layout may hold more people inside the door
     var seq = 0, noticeSeq = 0;
     var since = {};      // zone -> when the condition started to hold
     var sinceEarly = {}; // zone -> when the trend started to say the spill is close
@@ -92,9 +93,9 @@ window.LancarRules = (function () {
       var qs = lastS === null ? null : slope(qSamples, lastS), fs = lastS === null ? null : slope(fSamples, lastS);
       var out = { queue_spill_min: null, tables_out_min: null, queue_per_min: qs === null ? null : round1(qs), free_per_min: fs === null ? null : round1(fs) };
       var m;
-      if (lastQ !== null && lastQ > QUEUE_ROOM) out.queue_spill_min = 0;
+      if (lastQ !== null && lastQ > queueRoom) out.queue_spill_min = 0;
       else if (lastQ !== null && qs !== null && qs > MIN_SLOPE) {
-        m = Math.ceil((QUEUE_ROOM + 1 - lastQ) / qs);
+        m = Math.ceil((queueRoom + 1 - lastQ) / qs);
         if (m <= HORIZON_MIN) out.queue_spill_min = m;
       }
       if (lastFree !== null && lastFree <= 0) out.tables_out_min = 0;
@@ -275,7 +276,7 @@ window.LancarRules = (function () {
 
     function queueReady(z, out, now) {
       var early = predictive && out.queue_spill_min !== null && out.queue_spill_min <= EARLY_MIN;
-      return ready("queue", z.queue.people > QUEUE_ROOM, early, now);
+      return ready("queue", z.queue.people > queueRoom, early, now);
     }
 
     function seatReady(zone, standing, freeTotal, out, now) {
@@ -286,7 +287,7 @@ window.LancarRules = (function () {
 
     function queueNow(z, inMin) {
       var q = z.queue.people;
-      if (q > QUEUE_ROOM) return "Queue is " + q + ", " + (q - QUEUE_ROOM) + " past the door";
+      if (q > queueRoom) return "Queue is " + q + ", " + (q - queueRoom) + " past the door";
       return "Queue is " + q + " and past the door in about " + plural(inMin, "minute", "minutes");
     }
 

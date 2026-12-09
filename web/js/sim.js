@@ -117,6 +117,16 @@ window.LancarSim = (function () {
     // A crew that also opens the second order point by itself on the round, with no Lancar.
     var roundOrders = opts.roundOrders === true;
     var startS = opts.startS == null ? DEFAULT_START_S : opts.startS;
+    // Another floor layout, for the layout designer. queueRoom: people who fit in the queue inside the
+    // door. balkAt: the queue length at which a newcomer walks on (when it is left out, the 6 people
+    // standing outside move with the door: queueRoom + 6). tables: tables in each seating zone.
+    var layout = opts.layout || {};
+    var queueRoom = layout.queueRoom == null ? QUEUE_ROOM : layout.queueRoom;
+    var balkAt = layout.balkAt != null ? layout.balkAt : queueRoom + (BALK_AT - QUEUE_ROOM);
+    var tableCount = {
+      seat_a: layout.tables && layout.tables.seat_a != null ? layout.tables.seat_a : TABLES.seat_a,
+      seat_b: layout.tables && layout.tables.seat_b != null ? layout.tables.seat_b : TABLES.seat_b
+    };
 
     // Two streams: one for the arrival list, one for everything that happens on the floor.
     var manifestRng = LancarRng.create(seed);
@@ -156,7 +166,7 @@ window.LancarSim = (function () {
     var shelf = [];      // finished drinks waiting to be collected
     var tables = { seat_a: [], seat_b: [] };
     for (var z = 0; z < SEAT_ZONES.length; z++) {
-      for (var t = 0; t < TABLES[SEAT_ZONES[z]]; t++) tables[SEAT_ZONES[z]].push({ state: "clean", customer: null, since_s: now });
+      for (var t = 0; t < tableCount[SEAT_ZONES[z]]; t++) tables[SEAT_ZONES[z]].push({ state: "clean", customer: null, since_s: now });
     }
     var zonesOpen = { seat_a: true, seat_b: true };
     var sensors = {};
@@ -387,7 +397,7 @@ window.LancarSim = (function () {
         nextRoundS = now + ROUND_EVERY_S;
         var spare = atStation("bar") + atStation("floater") > BAR_HANDS_MAX;
         if (spare || bar.pending.length < BAR_BEHIND) {
-          var job = roundOrders && queue.length > QUEUE_ROOM ? "take_orders" : dirtyA + dirtyB > 0 ? "clear_tables" : null;
+          var job = roundOrders && queue.length > queueRoom ? "take_orders" : dirtyA + dirtyB > 0 ? "clear_tables" : null;
           var where = job === "take_orders" ? "queue" : target;
           for (var f = 0; job && f < crew.length; f++) if (crew[f].role === "floater" && dispatch(crew[f].name, job, where)) break;
         }
@@ -415,7 +425,7 @@ window.LancarSim = (function () {
         nextIdx++;
         if (c.spawned) continue; // due before the clock started, or removed by a scenario
         c.spawned = true;
-        if (queue.length >= BALK_AT) { c.stage = "turned_away"; acc.turned_away++; continue; }
+        if (queue.length >= balkAt) { c.stage = "turned_away"; acc.turned_away++; continue; }
         c.stage = "queue"; c.joined_s = now; entered.queue++;
         queue.push(c);
       }
@@ -517,7 +527,7 @@ window.LancarSim = (function () {
     // tables_free: clean, empty tables; 0 while the zone is closed.
     function seatZone(id) {
       return {
-        id: id, people: seatedCount(id), in_total: entered[id], seats: TABLES[id] * SEATS_PER_TABLE,
+        id: id, people: seatedCount(id), in_total: entered[id], seats: tableCount[id] * SEATS_PER_TABLE,
         tables_free: zonesOpen[id] ? freeClean(id) : 0, dirty_tables: dirtyList(id).length, open: zonesOpen[id]
       };
     }

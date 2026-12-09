@@ -16,8 +16,8 @@ window.LancarRuns = (function () {
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
   function runOne(opts) {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
-    var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders });
-    var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive }) : null;
+    var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, layout: opts.layout });
+    var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, queueRoom: opts.layout ? opts.layout.queueRoom : null }) : null;
     var ackDelayS = opts.ackDelayS == null ? 8 : opts.ackDelayS;
     var pending = []; // { alert, at_s }
     var alerts = 0, acked = 0, firstAlertS = null, queueAlerts = 0, notices = 0;
