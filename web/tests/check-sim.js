@@ -250,5 +250,47 @@ check("nobody orders at the counter while the till person is away", awaySteps > 
 check("the queue waits where it is until the till person is back", queuedAway > 0 && !queueShrank, "up to " + queuedAway + " queueing, queue " + (queueShrank ? "moved" : "did not move"));
 check("the till person comes back", stp.state().crew.find((c) => c.name === "Aina").where === null);
 
+// ---------- bar and counter switches ----------
+// Every drink started, in order, with what was still waiting once the bar had filled its hands.
+// App and counter orders all join the bar's list before the bar step, so whatever is still waiting
+// after a start was already waiting when it was chosen.
+function barStarts(extra) {
+  const s = LancarSim.create(Object.assign({ seed: 7, onlineShare: LancarSim.APP_SHARE, extraMetrics: true }, extra));
+  s.scenario("rush");
+  const seen = {}, starts = [], states = [];
+  for (let i = 0; i < 30 * 90; i++) {
+    s.step();
+    const st = s.state();
+    states.push(st);
+    for (const sl of st.bar.making) {
+      if (seen[sl.id]) continue;
+      seen[sl.id] = true;
+      starts.push({ app: !!sl.app, appWaiting: st.bar.pending_app, shopWaiting: st.bar.pending - st.bar.pending_app });
+    }
+  }
+  return { starts, states, m: s.metrics() };
+}
+{
+  const one = barStarts({ barLanes: { inStore: 1 } });
+  let turns = 0, wrong = 0;
+  for (let i = 1; i < one.starts.length; i++) {
+    const a = one.starts[i - 1], b = one.starts[i];
+    if (a.app !== b.app) turns++;
+    else if (b.app ? b.shopWaiting > 0 : b.appWaiting > 0) wrong++; // the same lane twice while the other had a drink waiting
+  }
+  check("bar lanes with N=1: app and counter drinks take turns whenever both are waiting", wrong === 0 && turns > 20, turns + " turns, " + wrong + " out of turn");
+  const three = barStarts({ barLanes: { inStore: 3 } });
+  let run = 0, longest = 0, early = 0;
+  for (const b of three.starts) {
+    if (b.app) { run = 0; continue; }
+    run++; longest = Math.max(longest, run);
+    if (run > 3 && b.appWaiting > 0) early++;
+  }
+  check("bar lanes with N=3: never a fourth counter drink while an app drink waits", early === 0 && longest >= 3, "longest counter run " + longest);
+  const plain = LancarSim.create({ seed: 7, onlineShare: LancarSim.APP_SHARE });
+  check("without lanes the bar state keeps its old shape", !("pending_app" in plain.state().bar));
+}
+check("extraMetrics adds the app customer's order-to-drink time", typeof barStarts({}).m.app_total_min_avg === "number" && !("app_total_min_avg" in mixed.m));
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);
