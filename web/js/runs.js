@@ -13,12 +13,12 @@ window.LancarRuns = (function () {
   }
 
   // opts: { seed, minutes, scenario, alerts (bool), plan (bool), predictive (bool), roundOrders (bool), ackDelayS, rateCurve, link }
-  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, extraMetrics.
+  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, extraMetrics.
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
   function runOne(opts) {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
     var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, onlineShare: opts.onlineShare, roundsAlways: opts.roundsAlways, appDineIn: opts.appDineIn,
-      barLanes: opts.barLanes, extraMetrics: opts.extraMetrics });
+      barLanes: opts.barLanes, appPacing: opts.appPacing, extraMetrics: opts.extraMetrics });
     var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, tillSpareAt: opts.tillSpareAt, decide: opts.decide }) : null;
     var ackDelayS = opts.ackDelayS == null ? 8 : opts.ackDelayS;
     var pending = []; // { alert, at_s }

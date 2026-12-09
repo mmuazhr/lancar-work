@@ -36,6 +36,7 @@ window.LancarSim = (function () {
   // the drink joins the bar's list at once and the customer walks straight to pick-up. The lead
   // time is set by hand.
   var APP_LEAD_MIN_S = 3 * 60, APP_LEAD_MAX_S = 8 * 60;
+  var DRINK_MEAN_S = 120;         // the middle of the 90 to 150 s a drink takes
   // Ways of running the bar and the counter that a manager could ask for. Each is off unless its
   // option is given, and with none given the shop runs exactly as before.
   //   barLanes: { inStore: N }  Two lanes of drinks, each first come first served: counter orders
@@ -43,8 +44,16 @@ window.LancarSim = (function () {
   //     oldest app drink if one is waiting, and the count starts again (it also starts again
   //     whenever an app drink is started because no counter drink was waiting). If one lane is
   //     empty, hands take from the other.
+  //   appPacing: { owed: K, stubbornShare: S }  When an app order comes in while the bar owes K or
+  //     more drinks (waiting or being made), the customer is promised a later pick-up time: the
+  //     time the bar should reach their drink, (owed + 1) x DRINK_MEAN_S / bar hands from now,
+  //     rounded up to the minute, if that is later than the time they chose. They then arrive
+  //     that much later, and their drink joins the bar's list that much later too, so it keeps the
+  //     same lead before pick-up it had. A share S of the customers told so (default 0) come at
+  //     their first time anyway; their drink joins the list when they walk in.
   //   extraMetrics: true  Adds app_total_min_avg (app customers: order placed to drink in hand)
-  //     to metrics(). Off by default so earlier results stay as they were.
+  //     and pickup_pushed_min (minutes of pick-up time pushed back that morning, all customers told
+  //     added together) to metrics(). Off by default so earlier results stay as they were.
   var SCENARIOS = {
     rush:         { rate: 2.5, window_s: 25 * 60 },
     mall_event:   { rate: 1.8, window_s: 90 * 60 },
@@ -137,6 +146,9 @@ window.LancarSim = (function () {
     var laneN = opts.barLanes && opts.barLanes.inStore > 0 ? Math.floor(opts.barLanes.inStore) : 0;
     var laneCount = 0; // counter drinks started since the last app drink
     var extraMetrics = opts.extraMetrics === true;
+    var paceK = opts.appPacing && opts.appPacing.owed > 0 ? Number(opts.appPacing.owed) : 0;
+    var stubbornShare = paceK && opts.appPacing.stubbornShare > 0 ? Math.min(Number(opts.appPacing.stubbornShare), 1) : 0;
+    var paceRng = paceK ? LancarRng.create((seed ^ 0x2C1B3C6D) >>> 0) : null; // its own stream: who ignores the new time
 
     // Two streams: one for the arrival list, one for everything that happens on the floor.
     var manifestRng = LancarRng.create(seed);
@@ -200,7 +212,7 @@ window.LancarSim = (function () {
     var nextRoundS = startS + ROUND_EVERY_S;
     var entered = { queue: 0, pickup: 0, seat_a: 0, seat_b: 0 }; // line-crossing counts, as a people counter gives
     var acc = { wait_s: 0, till_count: 0, served: 0, walkouts: 0, turned_away: 0, drink_s: 0, dirty_s: 0, standing_s: 0, kwh: 0, kwh_baseline: 0,
-      app_orders: 0, app_served: 0, app_wait_s: 0, app_late: 0, app_total_s: 0 };
+      app_orders: 0, app_served: 0, app_wait_s: 0, app_late: 0, app_total_s: 0, pushed_s: 0, pushed: 0 };
     listAppOrders();
 
     function listAppOrders() {
@@ -221,6 +233,29 @@ window.LancarSim = (function () {
       var n = 0;
       for (var i = 0; i < shelf.length; i++) if (shelf[i].app && shelf[i].arrived_s == null) n++;
       return n;
+    }
+
+    // appPacing: a busy bar promises a new app order a later pick-up time. True if it did.
+    function pushPickup(c) {
+      c.paced = true;
+      var owed = bar.pending.length + bar.slots.length;
+      if (owed < paceK) return false;
+      var readyS = now + (owed + 1) * DRINK_MEAN_S / Math.max(1, barHands());
+      var push = Math.ceil((readyS - c.arrive_s) / 60) * 60;
+      if (push <= 0) return false;
+      c.app_order_s = now; c.pushed_s = push;
+      acc.pushed_s += push; acc.pushed++;
+      c.order_s += push;
+      if (paceRng() >= stubbornShare) {
+        c.arrive_s += push;
+        sortManifest();
+        nextIdx = 0;
+        while (nextIdx < manifest.length && (manifest[nextIdx].spawned || manifest[nextIdx].arrive_s < 0)) nextIdx++;
+      }
+      var at = 0;
+      while (at < appOrders.length && (appOrders[at].order_s < c.order_s || (appOrders[at].order_s === c.order_s && appOrders[at].id < c.id))) at++;
+      appOrders.splice(at, 0, c);
+      return true;
     }
 
     function sortManifest() {
@@ -491,7 +526,9 @@ window.LancarSim = (function () {
       // 0. App orders reach the bar ahead of their owner
       while (appOrders.length && appOrders[0].order_s <= now) {
         var ao = appOrders.shift();
-        if (!ao.placed && !ao.spawned && ao.arrive_s >= 0) placeApp(ao);
+        if (ao.placed || ao.spawned || ao.arrive_s < 0) continue;
+        if (paceK && !ao.paced && pushPickup(ao)) continue;
+        placeApp(ao);
       }
 
       // 1. Arrivals
@@ -650,6 +687,7 @@ window.LancarSim = (function () {
         kwh: round2(acc.kwh),
         kwh_baseline: round2(acc.kwh_baseline)
       };
+      if (extraMetrics) m.pickup_pushed_min = round1(acc.pushed_s / 60);
       if (onlineShare) {
         m.app_orders = acc.app_orders; m.app_served = acc.app_served;
         m.app_wait_min_avg = acc.app_served ? round1(acc.app_wait_s / acc.app_served / 60) : 0; // walking in to drink in hand

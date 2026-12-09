@@ -292,5 +292,34 @@ function barStarts(extra) {
 }
 check("extraMetrics adds the app customer's order-to-drink time", typeof barStarts({}).m.app_total_min_avg === "number" && !("app_total_min_avg" in mixed.m));
 
+// Later pick-up for app orders: in a rush some app customers are told a later time and walk in that
+// much later than they would have; with no pacing nobody is.
+function pickupTimes(extra) {
+  const s = LancarSim.create(Object.assign({ seed: 7, onlineShare: LancarSim.APP_SHARE, extraMetrics: true }, extra));
+  const walkedIn = {};
+  for (let i = 0; i < 30 * 120; i++) {
+    if (i === 30 * 40) s.scenario("rush");
+    s.step();
+    const st = s.state();
+    for (const p of st.pickup) if (p.app && walkedIn[p.id] == null) walkedIn[p.id] = st.now_s;
+  }
+  return { walkedIn, m: s.metrics() };
+}
+{
+  const plain = pickupTimes({}), paced = pickupTimes({ appPacing: { owed: 3 } }), stubborn = pickupTimes({ appPacing: { owed: 3, stubbornShare: 1 } });
+  let later = 0, earlier = 0;
+  for (const id of Object.keys(plain.walkedIn)) {
+    if (paced.walkedIn[id] == null) continue;
+    if (paced.walkedIn[id] > plain.walkedIn[id] + 30) later++;
+    if (paced.walkedIn[id] < plain.walkedIn[id] - 30) earlier++;
+  }
+  check("app pacing in a rush pushes pick-up times back", paced.m.pickup_pushed_min > 0 && plain.m.pickup_pushed_min === 0, plain.m.pickup_pushed_min + " -> " + paced.m.pickup_pushed_min + " min");
+  check("...and the customers told so walk in later, nobody earlier", later > 0 && earlier === 0, later + " later, " + earlier + " earlier");
+  let moved = 0;
+  for (const id of Object.keys(plain.walkedIn)) if (stubborn.walkedIn[id] != null && Math.abs(stubborn.walkedIn[id] - plain.walkedIn[id]) > 30) moved++;
+  check("customers who ignore the new time walk in when they first meant to", stubborn.m.pickup_pushed_min > 0 && moved === 0, moved + " moved");
+  check("a pushed-back app customer waits longer from ordering to drink", paced.m.app_total_min_avg > plain.m.app_total_min_avg, plain.m.app_total_min_avg + " -> " + paced.m.app_total_min_avg);
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);
