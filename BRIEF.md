@@ -88,13 +88,31 @@ What the 300 mornings say:
 - **The forecast adds nothing over a fixed early roster here.** C1 (always early) matches C2 (on the forecast). Moving the floater is worth about 0.2 to 0.4 min; it is a roster change.
 - **Pushing app pick-ups is worth about 0.1 to 0.2 min** for walk-ins and costs app customers 0.1 to 0.3 min from order to drink (up to 0.8 on rush mornings).
 
-### 3. Why (our reading)
+### 3. Crew size, 300 more fresh mornings (7001 to 7300)
+
+`web/tests/probe-crew-size.js`. Same morning mix and measurement fixes. The fifth person is a second floater: full shift, a fixed hour (minutes 40 to 100), or an hour placed by the forecast.
+
+| Arm | Lost | Walk-in door | All in-shop waiting per customer | Paid staff-minutes |
+|---|---|---|---|---|
+| Four, no Lancar | 13 | 4.8 | 4.56 | 670 |
+| Five, no Lancar (three ways, usual or strict) | 5 to 7 | 4.0 to 4.5 | 3.46 to 3.86 | 730 to 850 |
+| Four with Lancar, picky rule | 2 | 5.95 | 4.75 | 670 |
+| Five with Lancar, picky rule | 2 | 4.7 to 5.0 | 3.64 to 3.97 | 730 to 850 |
+
+- Four with Lancar lose fewer customers than every plain crew of five (not higher on 296 to 299 of 300 mornings), but walk-ins wait 1.1 to 1.7 minutes longer.
+- Same five people with and without Lancar: lost 2 against 6 to 7; walk-in door 0.3 to 0.6 minutes slower (slower on 206 to 260 of 300); in-shop waiting a tie to slightly worse.
+- The bar holds three hands, so a fifth person adds no drink speed once the floater is in; they mostly clear tables.
+- Here in-shop waiting uses the simulator's exact sums and was declared before the run.
+
+An independent review of the measurement switches found nothing serious. Notes from it: the app on-time share rises by construction when a pick-up is pushed, so do not quote it as a gain; gaps of about 0.1 minute are noise; surges starting before minute 30 are half size.
+
+### 4. Why (our reading)
 
 In the busy period nobody is idle. A pair of hands clearing a table is a pair of hands not making coffee, so table decisions trade time for seats. Outside the rush hands are idle, but the only work that can be moved there is the floater's hours and some app drinks, and both effects are small.
 
 ## What we have not tried
 
-- Any crew size other than four, or any table count other than the default. A possible claim: "four people with Lancar keep as many customers as five without". Not built.
+- Any table count other than the default, or a crew smaller than four.
 - A measure of time until a sit-in customer is seated with a drink (door to seat), tracked per customer. The table above only approximates it.
 - Tying a walk-out to money (a customer who never comes back). No sourced figure, so we have not.
 - Training the decision model on the new measure. The oracle ceiling suggests about 12% on total waiting minutes at best.
@@ -122,3 +140,4 @@ In the busy period nobody is idle. A pair of hands clearing a table is a pair of
 - `web/tests/probe-levers.js`, `web/tests/probe-timeshift.js`: the two probes. `web/tests/train-decision.js`: the trainer (old cost; do not debug it as is).
 - Branch `notes` (checked out locally as `_notes/` if you are in the local folder): `ops/TASK.md` is the plan and the full record; `ops/QUESTIONS.md`, `ops/HANDOFF.md`, `ops/SUBMISSION.md`; `data/` holds the per-morning rows behind the tables above.
 - `results/how-measured.md`: how the published figures are measured.
+- `reference/shaqilah-dashboard/`: a teammate's forecast dashboard as downloaded, for reading only. `js/forecast.js` is her hourly demand model; `js/mockdata.js` is generated history, not real sales. Do not edit it, do not copy it into `forecast/`, and do not quote its figures on the site.
