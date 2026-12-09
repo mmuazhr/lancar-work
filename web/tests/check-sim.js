@@ -349,5 +349,27 @@ function pickupTimes(extra) {
   check("without tillHelpsBar the bar state keeps its old shape", plainState.bar.making.every((m) => !("till" in m)));
 }
 
+// The floater can start earlier and leave as much earlier, so the paid time stays the same.
+{
+  for (const f of ["rules.js", "link.js", "runs.js"]) vm.runInContext(fs.readFileSync(path.join(root, "web", "js", f), "utf8"), ctx, { filename: f });
+  const R = ctx.LancarRuns, start = LancarSim.DEFAULT_START_S, base = LancarSim.defaultCrew(start);
+  const ben = (crew) => crew.find((c) => c.role === "floater");
+  const moved = R.shiftFloater(base, { minutes: 180, floaterStartMin: 30 });
+  const paid = (c, end) => (c.until_s || end) - c.from_s;
+  check("floaterStartMin moves the shift and keeps the paid time", ben(moved).from_s === start + 30 * 60 && paid(ben(moved), start + 180 * 60) === paid(ben(base), start + 180 * 60), JSON.stringify(ben(moved)));
+  check("floaterStartMin 50 is the usual shift", JSON.stringify(R.shiftFloater(base, { minutes: 180, floaterStartMin: 50 })) === JSON.stringify(base));
+  const s = LancarSim.create({ seed: 7, crew: moved });
+  let first = null, last = null;
+  for (let i = 0; i < 30 * 180; i++) {
+    s.step();
+    const b = s.state().crew.find((c) => c.role === "floater");
+    if (!b.on_break) { if (first === null) first = s.state().now_s; last = s.state().now_s; }
+  }
+  check("the floater is on the floor from the new start to the new end", first === start + 30 * 60 && last === start + 160 * 60 - 2, (first - start) / 60 + " to " + (last - start + 2) / 60 + " min");
+  const one = (extra) => JSON.stringify(R.runOne(Object.assign({ seed: 7, minutes: 120, scenario: "rush", alerts: true, onlineShare: LancarSim.APP_SHARE }, extra)));
+  check("runOne with floaterStartMin 50 is the same morning as without it", one({ floaterStartMin: 50 }) === one({}));
+  check("runOne with floaterStartMin 30 is a different morning", one({ floaterStartMin: 30 }) !== one({}));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);

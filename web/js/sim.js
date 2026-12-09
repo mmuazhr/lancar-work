@@ -55,6 +55,8 @@ window.LancarSim = (function () {
   //     the till person makes one, as long as the bar has fewer than BAR_HANDS_MAX hands on it. A
   //     customer who walks up meanwhile waits for her to finish the drink in hand (a drink is not
   //     left half made), then she takes the order. She cannot be sent off the floor mid-drink.
+  //   A crew member may also carry until_s (seconds since midnight): their shift ends then. A task
+  //   in hand is finished first. LancarRuns uses this for floaterStartMin.
   //   extraMetrics: true  Adds app_total_min_avg (app customers: order placed to drink in hand)
   //     and pickup_pushed_min (minutes of pick-up time pushed back that morning, all customers told
   //     added together) to metrics(). Off by default so earlier results stay as they were.
@@ -212,7 +214,7 @@ window.LancarSim = (function () {
     var sensors = {};
     for (var s = 0; s < ZONES.length; s++) sensors[ZONES[s]] = { temp_c: 24, rh: 58, co2_ppm: 420, ac: "on", setpoint_c: 24 };
     var crew = (opts.crew || defaultCrew(startS)).map(function (c) {
-      return { name: c.name, role: c.role, break_until_s: c.from_s || null, task: null };
+      return { name: c.name, role: c.role, break_until_s: c.from_s || null, task: null, off_s: c.until_s || null };
     });
     var activeScenarios = [];
     var nextRoundS = startS + ROUND_EVERY_S;
@@ -423,7 +425,7 @@ window.LancarSim = (function () {
       return null;
     }
 
-    function onBreak(c) { return c.break_until_s !== null && now < c.break_until_s; }
+    function onBreak(c) { return (c.break_until_s !== null && now < c.break_until_s) || (c.off_s != null && now >= c.off_s); }
 
     // A station only works while its crew member is standing at it.
     function atStation(role) {
@@ -812,5 +814,5 @@ window.LancarSim = (function () {
   // The share of orders placed on the app, for callers that model them. 0.33 is the share of
   // transactions Starbucks reports as mobile orders in its US company-operated stores (Q3 FY26).
   var APP_SHARE = 0.33;
-  return { create: create, runHeadless: runHeadless, defaultRateCurve: defaultRateCurve, lunchRateCurve: lunchRateCurve, defaultCrew: defaultCrew, DEFAULT_START_S: DEFAULT_START_S, APP_SHARE: APP_SHARE };
+  return { create: create, runHeadless: runHeadless, defaultRateCurve: defaultRateCurve, lunchRateCurve: lunchRateCurve, defaultCrew: defaultCrew, DEFAULT_START_S: DEFAULT_START_S, APP_SHARE: APP_SHARE, FLOATER_LATE_S: FLOATER_LATE_S };
 })();

@@ -13,10 +13,27 @@ window.LancarRuns = (function () {
   }
 
   // opts: { seed, minutes, scenario, alerts (bool), plan (bool), predictive (bool), roundOrders (bool), ackDelayS, rateCurve, link }
-  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics.
+  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics;
+  // and floaterStartMin, handled here.
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
+  // floaterStartMin: X moves the floater's shift so it starts X minutes into the run and ends the same
+  // number of minutes early that it started early, so the paid time stays the same. Not given (or
+  // 50, the usual start): the floater's shift is as before.
+  function shiftFloater(crew, opts) {
+    var startS = opts.startS == null ? LancarSim.DEFAULT_START_S : opts.startS, usual = startS + LancarSim.FLOATER_LATE_S;
+    var early = LancarSim.FLOATER_LATE_S - opts.floaterStartMin * 60;
+    if (!early) return crew;
+    return crew.map(function (c) {
+      if (c.role !== "floater" || c.from_s !== usual) return c;
+      var moved = { name: c.name, role: c.role, from_s: startS + opts.floaterStartMin * 60 };
+      if (early > 0) moved.until_s = startS + opts.minutes * 60 - early;
+      return moved;
+    });
+  }
+
   function runOne(opts) {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
+    if (opts.floaterStartMin != null) crew = shiftFloater(crew, opts);
     var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, onlineShare: opts.onlineShare, roundsAlways: opts.roundsAlways, appDineIn: opts.appDineIn,
       barLanes: opts.barLanes, appPacing: opts.appPacing, tillHelpsBar: opts.tillHelpsBar, extraMetrics: opts.extraMetrics });
     var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, tillSpareAt: opts.tillSpareAt, decide: opts.decide }) : null;
@@ -137,5 +154,5 @@ window.LancarRuns = (function () {
     return out;
   }
 
-  return { runOne: runOne, compare: compare, compareLinks: compareLinks, plannedCrew: plannedCrew, ARMS: ARMS, KEYS: KEYS };
+  return { runOne: runOne, compare: compare, compareLinks: compareLinks, plannedCrew: plannedCrew, shiftFloater: shiftFloater, ARMS: ARMS, KEYS: KEYS };
 })();

@@ -74,7 +74,7 @@ window.LancarRules = (function () {
 
   function create(opts) {
     opts = opts || {};
-    var roster = opts.crew || LancarSim.defaultCrew(); // [{ name, role, from_s }]
+    var roster = opts.crew || LancarSim.defaultCrew(); // [{ name, role, from_s, until_s (optional: the shift ends) }]
     var predictive = !!opts.predictive;
     // Arrangement: with a number here, the till person may be sent to clear tables while the queue
     // is this short or shorter (the counter pauses), and goes first when the bar is loaded.
@@ -120,7 +120,7 @@ window.LancarRules = (function () {
     }
 
     function free(p, now) {
-      return now >= p.from_s && !(busyUntil[p.name] > now) && !open.some(function (o) { return o.alert.to === p.name; }); // one alert per person at a time
+      return now >= p.from_s && !(p.until_s <= now) && !(busyUntil[p.name] > now) && !open.some(function (o) { return o.alert.to === p.name; }); // one alert per person at a time
     }
 
     // A barista Lancar sent away is plausibly still away while busy or still asked; the other one
@@ -229,7 +229,7 @@ window.LancarRules = (function () {
       var out = [alert.to];
       for (var i = 0; i < roster.length; i++) {
         var p = roster[i];
-        if (out.indexOf(p.name) >= 0 || now < p.from_s) continue;
+        if (out.indexOf(p.name) >= 0 || now < p.from_s || p.until_s <= now) continue;
         if (p.role === "till" && !(alert.type === "clear_tables" && tillSpareAt !== null && lastQ !== null && lastQ <= tillSpareAt)) continue;
         if (p.role === "bar" && (alert.type === "take_orders" || baristaAway(now, p.name))) continue;
         out.push(p.name);
