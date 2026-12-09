@@ -29,6 +29,12 @@ window.LancarRules = (function () {
   // already standing with a drink and no seat is a walk-out in the making, so tables go first;
   // otherwise the queue goes first, because a queue out of the door turns newcomers away.
   var STANDING_FIRST = 1;
+  // With a decision function (opts.decide), tables are decided case by case instead of by the two
+  // thresholds above: whenever a zone has dirty tables worth a trip, the function is asked whether
+  // to wait or whom to send, and is asked again a minute later if it waits.
+  var DECIDE_DIRTY = 2;     // dirty tables in the zone before the question is asked...
+  var DECIDE_AGAIN_S = 60;  // ...and how long a "wait" lasts
+  var DECIDE_TILL_Q = 6;    // the till person is never offered with a longer queue than this
 
   var TREND_S = 5 * 60;     // trend window, in simulated time, so dropped messages do not shorten it
   var TREND_MIN_N = 10;     // fewer readings than this in the window: no trend
@@ -73,6 +79,10 @@ window.LancarRules = (function () {
     // Arrangement: with a number here, the till person may be sent to clear tables while the queue
     // is this short or shorter (the counter pauses), and goes first when the bar is loaded.
     var tillSpareAt = typeof opts.tillSpareAt === "number" ? opts.tillSpareAt : null;
+    // decide(features, options) -> "wait" | "floater" | "till" | "bar". Off unless given.
+    var decide = typeof opts.decide === "function" ? opts.decide : null;
+    var waitUntil = {};  // zone -> the decision was "wait"; ask again after this time
+    var inSamples = [], pickSamples = []; // people who have walked into the queue and into pick-up, for the last five minutes
     var seq = 0, noticeSeq = 0;
     var since = {};      // zone -> when the condition started to hold
     var sinceEarly = {}; // zone -> when the trend started to say the spill is close
@@ -125,16 +135,17 @@ window.LancarRules = (function () {
     // with no floater free, one barista may go: a slower drink is better than a customer walking
     // out. The queue only ever gets the floater, the one spare pair of hands; a barista taking
     // orders would just move the crowd to pickup. The till person is never the one sent to the queue.
-    function pick(zone, type, now) {
+    function pick(zone, type, now, only) {
       var roles = type === "take_orders" ? ["floater"] : ["floater", "bar"], fallback = null;
       if (type === "clear_tables" && tillSpareAt !== null && lastQ !== null && lastQ <= tillSpareAt) roles = barSlack ? ["floater", "till", "bar"] : ["till", "floater", "bar"];
+      if (only) roles = [only];
       for (var r = 0; r < roles.length; r++) {
         for (var i = 0; i < roster.length; i++) {
           var p = roster[i];
           if (p.role !== roles[r] || !free(p, now)) continue;
           if (p.role === "bar" && baristaAway(now, p.name)) continue;
           if (skip[zone] === p.name) { fallback = fallback || p; continue; }
-          if (p.role === "bar" && tillSpareAt !== null && lastBarista === p.name && named("bar").length > 1) { fallback = fallback || p; continue; } // baristas take turns
+          if (p.role === "bar" && (tillSpareAt !== null || decide) && lastBarista === p.name && named("bar").length > 1) { fallback = fallback || p; continue; } // baristas take turns
           return p;
         }
       }
@@ -142,6 +153,38 @@ window.LancarRules = (function () {
     }
 
     function named(role) { return roster.filter(function (p) { return p.role === role; }); }
+
+    // What the decision function may choose from right now.
+    function choices(zone, now) {
+      var out = ["wait"];
+      if (pick(zone, "clear_tables", now, "floater")) out.push("floater");
+      if (lastQ !== null && lastQ <= DECIDE_TILL_Q && pick(zone, "clear_tables", now, "till")) out.push("till");
+      if (named("bar").length > 1 && pick(zone, "clear_tables", now, "bar")) out.push("bar");
+      return out;
+    }
+
+    // What the decision function sees: camera counts and what Lancar remembers of the last five
+    // minutes. Nothing here comes from inside the simulator.
+    function features(z, id, standing, freeTotal, out, options) {
+      var zn = z[id], other = z[id === "seat_a" ? "seat_b" : "seat_a"];
+      return {
+        queue: z.queue.people,
+        drinks: z.pickup.drinks_waiting - (z.pickup.ready_app || 0),   // drinks the bar still owes: queued, being made, or waiting for a counter customer
+        pickup: z.pickup.people,
+        standing: standing,
+        dirty: zn.dirty_tables, free: zn.tables_free,
+        dirty_all: zn.dirty_tables + other.dirty_tables, free_all: freeTotal,
+        seated: zn.people + other.people,
+        joined5: inSamples.length ? inSamples[inSamples.length - 1].v - inSamples[0].v : 0,     // walked into the queue in the last five minutes
+        pickup5: pickSamples.length ? pickSamples[pickSamples.length - 1].v - pickSamples[0].v : 0, // reached pick-up in the last five minutes
+        queue_slope: out.queue_per_min || 0, free_slope: out.free_per_min || 0,
+        // Look-ahead, a stand-in until the forecast owner's short-term model is wired in: clean tables
+        // the shop will be short of in about five minutes if nobody clears any. Half of the drinks the
+        // bar can finish in that time (about 7) are for customers who sit in.
+        short5: standing + 0.5 * Math.min(Math.max(0, z.pickup.drinks_waiting - (z.pickup.ready_app || 0)), 7) - freeTotal,
+        floater: options.indexOf("floater") >= 0 ? 1 : 0, till: options.indexOf("till") >= 0 ? 1 : 0, bar: options.indexOf("bar") >= 0 ? 1 : 0
+      };
+    }
 
     // One plain sentence, from the roster, on why this person and what it costs.
     function whoWhy(who, zone, now) {
@@ -240,6 +283,10 @@ window.LancarRules = (function () {
       if (!unknown.seat_a && !unknown.seat_b) { lastFree = freeTotal; remember(fSamples, now, freeTotal); }
       // a finished app drink waiting for its owner is no work for the bar
       if (!unknown.pickup) barSlack = z.pickup.drinks_waiting - (z.pickup.ready_app || 0) < BAR_SLACK;
+      if (decide) {
+        if (!unknown.queue) remember(inSamples, now, z.queue.in_total);
+        if (!unknown.pickup) remember(pickSamples, now, z.pickup.in_total);
+      }
       var out = outlook();
 
       for (i = open.length - 1; i >= 0; i--) {
@@ -253,12 +300,19 @@ window.LancarRules = (function () {
       for (i = 0; i < order.length; i++) {
         var id = order[i];
         if (unknown[id]) { since[id] = null; sinceEarly[id] = null; continue; }
-        var basis = id === "queue" ? queueReady(z, out, now) : seatReady(z[id], standing, freeTotal, out, now);
+        var basis = id === "queue" ? queueReady(z, out, now) : decide ? seatAsk(z[id], standing, freeTotal, now) : seatReady(z[id], standing, freeTotal, out, now);
         if (!basis || quietUntil[id] > now) continue;
         if (open.some(function (x) { return x.alert.zone === id; })) continue;
         var type = id === "queue" ? "take_orders" : "clear_tables";
         var inMin = id === "queue" ? out.queue_spill_min : out.tables_out_min;
-        var who = pick(id, type, now);
+        var who;
+        if (decide && type === "clear_tables") {
+          if (waitUntil[id] > now) continue;
+          var options = choices(id, now), seen = features(z, id, standing, freeTotal, out, options);
+          var choice = decide(seen, options, { zone: id, now_s: now });
+          if (options.indexOf(choice) < 1) { waitUntil[id] = now + DECIDE_AGAIN_S; continue; }   // "wait", or an answer that is not on offer
+          who = pick(id, type, now, choice);
+        } else who = pick(id, type, now);
         if (type === "take_orders" && (!barSlack || !who)) {
           if (lastNoticeS === null || now - lastNoticeS >= NOTICE_EVERY_S) {
             lastNoticeS = now;
@@ -297,6 +351,13 @@ window.LancarRules = (function () {
       var worth = zone.dirty_tables >= DIRTY_MIN;
       var early = predictive && worth && out.tables_out_min !== null && out.tables_out_min <= EARLY_MIN;
       return ready(zone.id, worth && (standing >= 1 || freeTotal <= FREE_LOW), early, now);
+    }
+
+    // With a decision function: ask once a zone has enough dirty tables for a trip, or one dirty
+    // table while somebody stands with nowhere to sit. A closed zone is left alone.
+    function seatAsk(zone, standing, freeTotal, now) {
+      var worth = zone.open !== false && (zone.dirty_tables >= DECIDE_DIRTY || (zone.dirty_tables >= 1 && (standing >= 1 || freeTotal === 0)));
+      return ready(zone.id, worth, false, now);
     }
 
     function queueNow(z, inMin) {

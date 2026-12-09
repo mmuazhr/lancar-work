@@ -17,7 +17,7 @@ window.LancarRuns = (function () {
   function runOne(opts) {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
     var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, onlineShare: opts.onlineShare, roundsAlways: opts.roundsAlways, appDineIn: opts.appDineIn });
-    var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, tillSpareAt: opts.tillSpareAt }) : null;
+    var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, tillSpareAt: opts.tillSpareAt, decide: opts.decide }) : null;
     var ackDelayS = opts.ackDelayS == null ? 8 : opts.ackDelayS;
     var pending = []; // { alert, at_s }
     var alerts = 0, acked = 0, firstAlertS = null, queueAlerts = 0, notices = 0;
@@ -54,6 +54,7 @@ window.LancarRuns = (function () {
       }
     }
     var m = sim.metrics();
+    if (opts.totals) m.totals = sim.totals();
     m.alerts = alerts;
     m.dispatches = acked;
     m.first_alert_s = firstAlertS;

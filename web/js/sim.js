@@ -626,6 +626,14 @@ window.LancarSim = (function () {
       return m;
     }
 
+    // Whole-morning sums behind the averages, in minutes, for scoring a morning as one number.
+    function totals() {
+      return {
+        queue_min: acc.wait_s / 60, drink_min: acc.drink_s / 60, app_min: (acc.app_wait_s || 0) / 60, standing_min: acc.standing_s / 60,
+        lost: acc.turned_away + acc.walkouts
+      };
+    }
+
     function state() {
       var open = {};
       for (var i = 0; i < SEAT_ZONES.length; i++) open[SEAT_ZONES[i]] = zonesOpen[SEAT_ZONES[i]];
@@ -693,7 +701,8 @@ window.LancarSim = (function () {
       setZoneOpen: setZoneOpen,
       addCrew: addCrew,
       setAc: setAc,
-      metrics: metrics
+      metrics: metrics,
+      totals: totals
     };
   }
 
