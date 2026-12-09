@@ -321,5 +321,33 @@ function pickupTimes(extra) {
   check("a pushed-back app customer waits longer from ordering to drink", paced.m.app_total_min_avg > plain.m.app_total_min_avg, plain.m.app_total_min_avg + " -> " + paced.m.app_total_min_avg);
 }
 
+// The till person helps the bar when nobody is queueing: never a fourth hand, never starting a drink
+// with someone waiting, and back at the till as soon as the drink in hand is done.
+{
+  const s = LancarSim.create({ seed: 7, onlineShare: LancarSim.APP_SHARE, tillHelpsBar: true });
+  let most = 0, helped = 0, startedWithQueue = 0, leftUnserved = 0, refused = null, lastTill = null;
+  for (let i = 0; i < 30 * 120; i++) {
+    if (i === 30 * 40) s.scenario("rush");
+    s.step();
+    const st = s.state(), mine = st.bar.making.filter((m) => m.till);
+    most = Math.max(most, st.bar.making.length);
+    const aina = st.crew.find((x) => x.role === "till");
+    const justDone = lastTill !== null && !mine.length;
+    if (mine.length && mine[0].id !== lastTill) { helped++; if (st.queue.length || st.atTill) startedWithQueue++; }
+    // someone queueing while she is at her post: she is either taking an order or finishing a drink
+    // (the step her drink is done in, the order starts on the next one: the till comes before the bar in a step)
+    if (st.queue.length && !aina.busy && !st.atTill && !mine.length && !justDone) leftUnserved++;
+    lastTill = mine.length ? mine[0].id : null;
+    if (mine.length && refused === null) refused = s.dispatch(aina.name, "clear_tables", "seat_a");
+  }
+  check("with tillHelpsBar the till person makes drinks", helped > 5, helped + " drinks");
+  check("the bar never has more than BAR_HANDS_MAX drinks on the go", most <= 3, String(most));
+  check("she never starts a drink with someone queueing", startedWithQueue === 0, String(startedWithQueue));
+  check("someone queueing always has the till person taking orders or finishing her drink", leftUnserved === 0, leftUnserved + " steps");
+  check("she cannot be sent to tables with a drink in hand", refused === false);
+  const plainState = LancarSim.create({ seed: 7 }).state();
+  check("without tillHelpsBar the bar state keeps its old shape", plainState.bar.making.every((m) => !("till" in m)));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);

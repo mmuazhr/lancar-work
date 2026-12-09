@@ -51,6 +51,10 @@ window.LancarSim = (function () {
   //     that much later, and their drink joins the bar's list that much later too, so it keeps the
   //     same lead before pick-up it had. A share S of the customers told so (default 0) come at
   //     their first time anyway; their drink joins the list when they walk in.
+  //   tillHelpsBar: true  While nobody is queueing or ordering and drinks are waiting to be started,
+  //     the till person makes one, as long as the bar has fewer than BAR_HANDS_MAX hands on it. A
+  //     customer who walks up meanwhile waits for her to finish the drink in hand (a drink is not
+  //     left half made), then she takes the order. She cannot be sent off the floor mid-drink.
   //   extraMetrics: true  Adds app_total_min_avg (app customers: order placed to drink in hand)
   //     and pickup_pushed_min (minutes of pick-up time pushed back that morning, all customers told
   //     added together) to metrics(). Off by default so earlier results stay as they were.
@@ -146,6 +150,8 @@ window.LancarSim = (function () {
     var laneN = opts.barLanes && opts.barLanes.inStore > 0 ? Math.floor(opts.barLanes.inStore) : 0;
     var laneCount = 0; // counter drinks started since the last app drink
     var extraMetrics = opts.extraMetrics === true;
+    var tillHelps = opts.tillHelpsBar === true;
+    var tillSlot = null; // the drink the till person is making, while she helps the bar
     var paceK = opts.appPacing && opts.appPacing.owed > 0 ? Number(opts.appPacing.owed) : 0;
     var stubbornShare = paceK && opts.appPacing.stubbornShare > 0 ? Math.min(Number(opts.appPacing.stubbornShare), 1) : 0;
     var paceRng = paceK ? LancarRng.create((seed ^ 0x2C1B3C6D) >>> 0) : null; // its own stream: who ignores the new time
@@ -398,6 +404,7 @@ window.LancarSim = (function () {
     function dispatch(name, task, zoneId) {
       var c = crewByName(name);
       if (!c || c.task || onBreak(c) || !TASKS[task]) return false;
+      if (c.role === "till" && tillSlot) return false; // she finishes the drink in hand first
       if (c.role === "bar" && atStation("bar") <= 1) return false; // the last barista never leaves the bar
       if (task === "take_orders") {
         if (orderTaker(false)) return false; // one handheld: a second person would have nothing to take orders on
@@ -551,7 +558,7 @@ window.LancarSim = (function () {
       // 2. Till, and the handheld order point while someone is taking orders along the queue
       if (atTill && now >= atTill.done_s) { ordered(atTill.c); atTill = null; }
       if (order2 && now >= order2.done_s) { ordered(order2.c); order2 = null; }
-      if (!atTill && queue.length && atStation("till") > 0) atTill = takeOrder();
+      if (!atTill && queue.length && atStation("till") > 0 && !tillSlot) atTill = takeOrder();
       var taker = orderTaker(true);
       if (!order2 && queue.length && taker && !ordersDone(taker.task)) order2 = takeOrder();
 
@@ -561,10 +568,12 @@ window.LancarSim = (function () {
           var d = bar.slots[b];
           d.c.drink = "ready"; d.c.collect_at_s = d.c.app && d.c.arrived_s == null ? Infinity : now + d.c.collect_s;
           shelf.push(d.c);
+          if (d === tillSlot) tillSlot = null;
           bar.slots.splice(b, 1);
         }
       }
-      while (bar.slots.length < barHands() && bar.pending.length) startDrink();
+      while (bar.slots.length - (tillSlot ? 1 : 0) < barHands() && bar.slots.length < BAR_HANDS_MAX && bar.pending.length) startDrink();
+      if (tillHelps && !tillSlot && !atTill && !queue.length && bar.pending.length && bar.slots.length < BAR_HANDS_MAX && atStation("till") > 0) tillSlot = startDrink();
 
       // 4. Collect finished drinks
       for (var s = shelf.length - 1; s >= 0; s--) {
@@ -705,11 +714,12 @@ window.LancarSim = (function () {
       };
     }
 
-    // With lanes on, the bar also says which drinks are app orders and how many of those wait.
+    // With lanes on, the bar also says which drinks are app orders and how many of those wait; the
+    // drink the till person is making is marked.
     function barState() {
       var out = {
         pending: bar.pending.length,
-        making: bar.slots.map(function (sl) { var o = { id: sl.c.id, left_s: sl.done_s - now, total_s: sl.dur_s }; if (laneN && sl.c.app) o.app = true; return o; })
+        making: bar.slots.map(function (sl) { var o = { id: sl.c.id, left_s: sl.done_s - now, total_s: sl.dur_s }; if (laneN && sl.c.app) o.app = true; if (sl === tillSlot) o.till = true; return o; })
       };
       if (laneN) out.pending_app = bar.pending.filter(function (j) { return j.c.app; }).length;
       return out;
