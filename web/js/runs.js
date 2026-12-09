@@ -13,7 +13,8 @@ window.LancarRuns = (function () {
   }
 
   // opts: { seed, minutes, scenario, alerts (bool), plan (bool), predictive (bool), roundOrders (bool), ackDelayS, rateCurve, link }
-  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics;
+  // plus the bar and counter switches passed on to LancarSim.create (see the top of sim.js): barLanes, appPacing, tillHelpsBar, extraMetrics,
+  // pauseUnattended;
   // and floaterStartMin, handled here.
   // link: optional LancarLink settings; the rules then see each message only when the link delivers it.
   // floaterStartMin: X moves the floater's shift so it starts X minutes into the run and ends the same
@@ -35,7 +36,8 @@ window.LancarRuns = (function () {
     var crew = opts.plan ? plannedCrew(opts.startS) : LancarSim.defaultCrew(opts.startS);
     if (opts.floaterStartMin != null) crew = shiftFloater(crew, opts);
     var sim = LancarSim.create({ seed: opts.seed, rateCurve: opts.rateCurve, crew: crew, startS: opts.startS, rounds: opts.rounds, roundOrders: opts.roundOrders, onlineShare: opts.onlineShare, roundsAlways: opts.roundsAlways, appDineIn: opts.appDineIn,
-      barLanes: opts.barLanes, appPacing: opts.appPacing, tillHelpsBar: opts.tillHelpsBar, extraMetrics: opts.extraMetrics });
+      barLanes: opts.barLanes, appPacing: opts.appPacing, tillHelpsBar: opts.tillHelpsBar, extraMetrics: opts.extraMetrics,
+      pauseUnattended: opts.pauseUnattended });
     var rules = opts.alerts ? LancarRules.create({ crew: crew, predictive: !!opts.predictive, tillSpareAt: opts.tillSpareAt, decide: opts.decide }) : null;
     var ackDelayS = opts.ackDelayS == null ? 8 : opts.ackDelayS;
     var pending = []; // { alert, at_s }

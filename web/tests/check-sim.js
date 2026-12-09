@@ -371,5 +371,53 @@ function pickupTimes(extra) {
   check("runOne with floaterStartMin 30 is a different morning", one({ floaterStartMin: 30 }) !== one({}));
 }
 
+// pauseUnattended: a drink only moves on while somebody is making it. A barista is sent off to the
+// tables every five minutes and the floater goes off shift early, so drinks lose their maker. Hands
+// in a step are read from the outside: who was not away on a task before the step (tasks change at
+// its end) and not on a break or off shift after it (shifts are read at its new time).
+{
+  const R = ctx.LancarRuns;
+  function bar(pause) {
+    const crew = R.shiftFloater(LancarSim.defaultCrew(LancarSim.DEFAULT_START_S), { minutes: 180, floaterStartMin: 30 });
+    const s = LancarSim.create({ seed: 5001, crew, pauseUnattended: pause });
+    const log = { over: 0, conserved: true, pausedSeen: 0, keptTime: 0, wrongTime: 0 };
+    const moved = {}, total = {};
+    let before = s.state();
+    for (let i = 0; i < 30 * 180; i++) {
+      if (i === RUSH_AT) s.scenario("rush");
+      if (i % 150 === 75 && i > RUSH_AT) { s.scenario("tables_dirty"); s.dispatch("Dina", "clear_tables", "seat_a"); before = s.state(); }
+      s.step();
+      const after = s.state(), z = s.zoneState().zones[1];
+      const hands = Math.min(3, after.crew.filter((c, k) => (c.role === "bar" || c.role === "floater") && !before.crew[k].busy && !c.on_break).length);
+      let progressed = 0;
+      for (const d of before.bar.making) {
+        const now = after.bar.making.find((x) => x.id === d.id);
+        if (!now || now.left_s < d.left_s) { progressed++; moved[d.id] = (moved[d.id] || 0) + 1; }
+        else if (now.left_s === d.left_s && now.paused) log.pausedSeen++;
+      }
+      for (const d of after.bar.making) if (total[d.id] == null) total[d.id] = d.total_s;
+      for (const d of before.bar.making) {
+        if (after.bar.making.some((x) => x.id === d.id)) continue;
+        if (moved[d.id] === Math.ceil(total[d.id] / 2)) log.keptTime++; else log.wrongTime++; // finished after exactly its own making time
+      }
+      if (progressed > hands) log.over++;
+      if (z.in_total !== z.drinks_waiting + s.metrics().served) log.conserved = false;
+      before = after;
+    }
+    log.m = s.metrics();
+    return log;
+  }
+  const on = bar(true), off = bar(false);
+  check("without pauseUnattended a drink can finish with nobody making it (the old behaviour)", off.over > 0, off.over + " steps with more drinks moving than hands");
+  check("pauseUnattended: drinks moving never exceed hands at the bar", on.over === 0, on.over + " steps over");
+  check("pauseUnattended: a drink with no maker stands still", on.pausedSeen > 0, on.pausedSeen + " drink-steps paused");
+  check("pauseUnattended: every finished drink took exactly its own making time", on.wrongTime === 0 && on.keptTime > 100, on.keptTime + " right, " + on.wrongTime + " wrong");
+  check("pauseUnattended: every drink ordered is waiting, made or served at every step", on.conserved && off.conserved);
+  const plainBar = LancarSim.create({ seed: 5001 }).state().bar;
+  check("without pauseUnattended the bar state keeps its old shape", plainBar.making.every((m) => !("paused" in m)));
+  const one = (extra) => JSON.stringify(R.runOne(Object.assign({ seed: 5001, minutes: 180, scenario: "rush", alerts: true, onlineShare: LancarSim.APP_SHARE }, extra)));
+  check("runOne passes pauseUnattended on", one({ pauseUnattended: true }) !== one({}));
+}
+
 console.log(failed === 0 ? "\nALL CHECKS PASSED" : "\n" + failed + " CHECK(S) FAILED");
 process.exit(failed === 0 ? 0 : 1);
