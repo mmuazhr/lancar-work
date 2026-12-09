@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html data-page-node-id="fr9hscqoSOSrmRLPzFOFts" lang="en">
+<head data-page-node-id="hX9Aa1K99D13UshnMiYLCm">
+<script data-page-node-id="tb0ABbwuDxkHjOXFJUjUnY" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="0umfW96bVOE0iOWDxEGt0W" charset="utf-8">
+<meta data-page-node-id="kKIo8kNpGsgepEdjPl9sms" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="ksttBpiEbQGG7MRfOTKZ2x" data-pnid-children="Tj0MtaWJTU2RyPs4Yzbo2k">Lancar — Visitor Flow & Space Utilisation Simulator</title>
+<meta data-page-node-id="YaRm3CtkYJ5FNZzLOXDChK" content="How an AI forecast of visitor flow turns into staffing, seating and cooling decisions before the rush hits." name="description">
+<link data-page-node-id="cZK8cg5r4J0DzuZXEenTZt" href="css/app.css" rel="stylesheet">
+<script data-page-node-id="ED7dkjuuUxfb5a6r6azyXx" async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body data-page-node-id="PKiaqm0y9c9mdNxVvwZGVH">
+<div data-page-node-id="mnxUPOGErTQrnHnu6CeL4f" class="wrap">
+
+  <header data-page-node-id="tJ7u7NbhVbvOw0ngFJ1iHM" class="top">
+    <div data-page-node-id="IfDcEJjkS5HP50l8wXijSq">
+      <div data-page-node-id="FJPCXR6RxN5IzgyIu0aZgD" class="brandline">
+        <div data-page-node-id="HmBf1VcPloUWkhp8rCnpFr" class="logo"><!--pnid:Au1CMQhcUE3RMpq0w48Wh2-->L</div>
+        <div data-page-node-id="NDvajttnxeR33VlsumdSVA">
+          <h1 data-page-node-id="Vw8clyhLtlU7fUkClDqaHk"><!--pnid:ssg0drhd7Vj8ByxtcLoFGN-->Lancar <span data-page-node-id="Fv00gvJE2fTt8avsjvNiAV" style="font-weight:400; color:#868c95"><!--pnid:KrLbEeXNHdxP8oHP3vSF0z-->— visitor flow simulator</span></h1>
+          <div data-page-node-id="lMKrGd2EV0Ci6DKBGRozFi" class="sub"><!--pnid:l1aIisSPZVc2W7IRUaSNE5-->AI NXT 2026 · Challenge 01 · Intelligent Visitor Flow &amp; Space Utilisation</div>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="7KS2XlfuOFM6JL6hOnaJac" class="top-right">
+      <span data-page-node-id="iQc5OBslhZ89mjBQJeZEJE" class="pill sim"><span data-page-node-id="JP6kEh0JV47XzRdAinAmU7" class="dot"></span><!--pnid:DwE6LmmYTKK9kTlovReDcs-->IoT feed simulated</span>
+      <span data-page-node-id="Yda4h96x47yNWKAbk3XsoH" class="pill"><span data-page-node-id="sLJoUuHkEMq7VsvCkrs5CI" class="dot"></span><!--pnid:6XBdnHXGQ1hr9hyWDyASrV-->Forecast model live</span>
+      <button data-page-node-id="PUT5TMhbLtmZCJ12PJKoOz" class="btn ghost sm" id="btnReset"><!--pnid:Mzx1gWEEwNb6B5LZFogG2c-->Reset</button>
+    </div>
+  </header>
+
+  <div data-page-node-id="LOzCBssKKE0Pmzfs4TEdn7" class="tabs">
+    <button data-page-node-id="FUn1CcC3ke1STtebFvWhG0" class="tab active" data-view="plan"><span data-page-node-id="id2OzWZgBPdR96fzG82TYl" class="n"><!--pnid:YlreGJpXYqmU149VMFTGHe-->1</span><!--pnid:lZwAfNJnquIqlS6WRZZ1aM-->Forecast &amp; plan</button>
+    <button data-page-node-id="voZQD1nOGbK7A6BAIu5q1t" class="tab" data-view="live"><span data-page-node-id="D2bHSKCGnWiKbCFVDyOFcO" class="n"><!--pnid:MdFhTrw6fgc3svqrkbSkIH-->2</span><!--pnid:pe3W14a90H1ULQKpHtJHJQ-->Live operations</button>
+    <button data-page-node-id="6vm0e29VaGYypfJDGupaHb" class="tab" data-view="how"><span data-page-node-id="DehiydvCBqqRuENtPGFN1L" class="n"><!--pnid:zyK9bEJpDXgwpjSMUr5iKD-->3</span><!--pnid:hMm2jPrsqpMtoChF5fZoUx-->How it works</button>
+  </div>
+
+  <div data-page-node-id="gwqmZD6B3NwYoaOFSOc1Na" id="app">
+
+    <!--pnid:IxlbIaUJxHSGDVdNNyT5TL--><!-- ============================================================ PLAN -->
+    <section data-page-node-id="CiI9teKYPC5PjCIkc6H9J0" class="view active" id="view-plan">
+
+      <div data-page-node-id="yNwyRMMctQjL3J74VFe2I4" class="between" style="margin-bottom:14px; flex-wrap:wrap; gap:12px">
+        <div data-page-node-id="gYh5hpsER9BFGOSVTtxQ2G" class="chips" id="scenarioChips">
+          <button data-page-node-id="fp8PNMP8QchlH1pwYtPOhX" class="chip active" data-scenario="normal"><!--pnid:G0Pu2E5VNogxWf44MlSyhZ-->Normal day<span data-page-node-id="Dw37toMzWGh2XDMQerxQyo" class="mult"><!--pnid:cfYyhHBEeu31adE2e3Jb05-->×1.00</span></button>
+          <button data-page-node-id="WN46McMQwxf3ySVfrhj1fh" class="chip" data-scenario="mall_event"><!--pnid:ol89PovmtrAzwLsinxjBZ9-->Mall event<span data-page-node-id="E6o0Pir4CunxxZmwPFrncG" class="mult"><!--pnid:Jyz9bEPQOMONPAkv3HWGR3-->×1.32</span></button>
+          <button data-page-node-id="vPbpgubtm4CA3g4vxGe0gx" class="chip" data-scenario="festive"><!--pnid:uoHfDljOPUtNJvmaWf2Pgc-->Festive<span data-page-node-id="n9caX4DGAlTstYCB1wOPH6" class="mult"><!--pnid:HCgT1ELCrxrbqVcSa4HiPj-->×1.18</span></button>
+          <button data-page-node-id="QM9AVZzdDGrBDugFLHcoD2" class="chip" data-scenario="promo"><!--pnid:MiQjPYJPZTviqfqoj1p4Gb-->Promo<span data-page-node-id="nOOJ0R9Ag5Y8ye8hCFTBQG" class="mult"><!--pnid:dSwjQL8zywFmyhrrRFQ2Nu-->×1.24</span></button>
+          <button data-page-node-id="BvhaRpkMFs0GFCl2zpJXui" class="chip" data-scenario="rain"><!--pnid:rdlBvBM5owMmI61GMGny9A-->Rain<span data-page-node-id="pDM7y11u75mZYUeVED3ST1" class="mult"><!--pnid:Y5PZ8qW14PpWfk37AbJw7l-->×1.09</span></button>
+        </div>
+        <div data-page-node-id="4098mzTjh6BVWtPzec0UNm" class="small muted"><!--pnid:8QFphbgTWHSRJJG1Ww437N-->Forecasting <b data-page-node-id="Oc93488LGWKP3pkuTUEZip" style="color:#14161a"><!--pnid:6UHnv7bSqieLieEswhg2AV-->Wed 9 Dec 2026</b><!--pnid:27XjHZWOcEzg6thjMdHCvx--> · 08:00–22:00</div>
+      </div>
+
+      <div data-page-node-id="WaATYuEajABzTzAJM64HHD" class="kpis" id="kpiRow"></div>
+
+      <div data-page-node-id="KgCS00vrEb3l763DNZ9GpY" class="grid g-main" style="margin-bottom:16px">
+        <div data-page-node-id="1PVSGhcJsIkjHuljf4hkiY" class="card">
+          <div data-page-node-id="FUmDQhzBpy7hUoOkyxLqsO" class="card-hd">
+            <div data-page-node-id="Dv4aRQGkB5IIlr4CIIXAgh">
+              <h2 data-page-node-id="shvhSzDVvXvOJEDmSW9nOL"><!--pnid:N1fCOpJ3RmzMgTyEuvWqNM-->Hourly demand forecast</h2>
+              <div data-page-node-id="OKXrLHEwYnHmjMGxr6o62h" class="hint"><!--pnid:9cHu3eBJwvKKs9EQuBqFVT-->80% prediction band · model trained on 18 weeks of hourly sales</div>
+            </div>
+            <div data-page-node-id="XYysUDhqGYPHjflapu814S" class="row" id="fcSummary"></div>
+          </div>
+          <div data-page-node-id="ruKyvx2Jsg5M5bn31sFlQ0" class="card-bd">
+            <div data-page-node-id="3UQJ1y4dnj0cKBXtkOvcAA" class="chart" id="fcChart"></div>
+            <div data-page-node-id="J6HEzGyB36fWSBWQciLMGy" class="legend">
+              <span data-page-node-id="sISYcYaZiVlm0Kpw6MMVZc"><i data-page-node-id="9uQ2HCs8UstCYWMeESth5q" style="background:#1f5f4b"></i><!--pnid:gxTTlVoAMWjnjKMWBJqAae-->Forecast orders / hour</span>
+              <span data-page-node-id="yRDTKxm3tJj5egeNHGCKE1"><i data-page-node-id="WaCCFKcoGX19NuHF6WMhRT" style="background:rgba(31,95,75,0.16)"></i><!--pnid:KTtSo15xex7CuFRbWTE4yi-->80% band</span>
+              <span data-page-node-id="9UbWJUW7AIKu1ZbjPV13NV"><i data-page-node-id="Ua7lQGa3Bgp2B9q56UAGpu" style="background:#c0392b"></i><!--pnid:eUuWhOfvTd8ssrSZSSYT5z-->Peak hours</span>
+              <span data-page-node-id="2WMNK4aiBkOLJKq8GuQBfE"><span data-page-node-id="GPnHCAjPuuUwGXznBNIicK" class="ln" style="background:#c47f17"></span><!--pnid:BS7lIFMXjTrGOX5q4JJyfD--> Now</span>
+            </div>
+          </div>
+        </div>
+
+        <div data-page-node-id="KZyHDHoxfRt45Xu5Pbt0Q5" class="stack">
+          <div data-page-node-id="dccG6z8WqRAYJSeJvqs39F" class="card">
+            <div data-page-node-id="cl4GdckLQP3WITPrtKDlEu" class="card-hd"><h2 data-page-node-id="dDoc5E8dfN5WZLdgMkuM68"><!--pnid:bkmKeEc2zGlZpJZc5AYfB8-->Why this forecast</h2><span data-page-node-id="NX6cwlnjHl6hMbtZnaGUxY" class="hint"><!--pnid:Owb3jFTzvukmRJ4WSepO8h-->model decomposition</span></div>
+            <div data-page-node-id="8YUMxbuLRH35LvWvl1Zqxv" class="card-bd tight" id="drivers"></div>
+          </div>
+          <div data-page-node-id="mRa92RhcH9r5LDoi3kAGEz" class="card">
+            <div data-page-node-id="BtvBYR5TBJXjwkMIgikRmL" class="card-hd"><h2 data-page-node-id="VTmxaOpayaQVxB3eaYZ989"><!--pnid:Un1II7LJ4nsIyijMHgHy5i-->Learned hourly profile</h2><span data-page-node-id="IzxuBytVjuB2I6Jeo9B2O6" class="hint"><!--pnid:a3g5diiVXkFrG1ZZTPMuho-->% of daily demand</span></div>
+            <div data-page-node-id="IU4hhl454Cfepii4vA2L3t" class="card-bd tight" id="profile"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="rhP6ehKDIxEGN4MZh63ltc" class="grid g-main">
+        <div data-page-node-id="9jmfV9LQ0FOuybCwuTxvQf" class="card">
+          <div data-page-node-id="bm08lEhZ5QclAk4vf1XAi4" class="card-hd">
+            <div data-page-node-id="bsGLfD63htL9EpKfH1fqeE">
+              <h2 data-page-node-id="A06UCUlQ503lcSC4Y4TdlH"><!--pnid:2PDhuLfNsXcbiVZpzyorgw-->Where it will be crowded — zone × hour</h2>
+              <div data-page-node-id="DYDdmsqDsHpQ4cRxzUVcn2" class="hint"><!--pnid:g0luXyS5BEicZUarcHr225-->forecast people per zone · darker = closer to capacity</div>
+            </div>
+            <span data-page-node-id="8fsf8JbX7ushLCwky7PPye" class="badge warm"><!--pnid:YUmrl8YHGMyY2WAmhQDfqH-->decision input</span>
+          </div>
+          <div data-page-node-id="ruFJFWkmNDcOiF5jYBmbJQ" class="card-bd">
+            <div data-page-node-id="OqcvUjjyP4Vk5yz7PBDh52" id="heatmap"></div>
+            <div data-page-node-id="iGC4ZfArjzlLGi3Bmgxnag" class="legend">
+              <span data-page-node-id="uBuvLLUnQFCyPDLXkzCzWB" class="muted"><!--pnid:zLHQpLcs67jSi5KIsPjOSY-->Capacity — queue 18 · pickup 12 · Seating A 24 · Seating B 24</span>
+            </div>
+          </div>
+        </div>
+
+        <div data-page-node-id="Q9wV5XvlqsqktIAAGIECI6" class="card">
+          <div data-page-node-id="pruWOqkD3QMt7tVDNeHGpF" class="card-hd">
+            <div data-page-node-id="tkk6XnSWygOlrSFvFuh1Qg"><h2 data-page-node-id="qvQ77YjTgce5UoaV7pTcqS"><!--pnid:GLy8UCcfSdRikLppMAAoLZ-->Suggested roster</h2><div data-page-node-id="F8KVuPMsEmewvTafNz8nMP" class="hint"><!--pnid:KFr0kNcH2xDBdAfmgifPKZ-->derived from the forecast, within the daily cap</div></div>
+            <span data-page-node-id="PMYgjXaYYEQQT8z3n4Ap57" class="badge ok"><!--pnid:7ZgvcfWKhqXisjMPfjyMYu-->auto</span>
+          </div>
+          <div data-page-node-id="94T4YkLzXqEp5Ga22nAyxs" class="card-bd" style="padding-top:8px">
+            <table data-page-node-id="ITp92JIfLB5kVpEaHGX2qH" class="data">
+              <thead data-page-node-id="aXXHCbk9BnwvBQcarHRcY9"><tr data-page-node-id="1rmpuzwt0buEMDjBOwBkD8"><th data-page-node-id="XlBGBCMLYzUOcpEFaJQLZK"><!--pnid:BivRk8vKnDsoOJBl6kMhEC-->Hour</th><th data-page-node-id="BbP5PmprERms60KDVghjLk"><!--pnid:5ZxxnlGNSSyBCp4yZJMM81-->Orders</th><th data-page-node-id="QFKAjL48sMWWN31jAqO4Tx"><!--pnid:cVqk1d6gHyDWFIDnJTvFgj-->Crew</th><th data-page-node-id="UaIsroHMsAB3A2XWjoNZ4c" style="text-align:right"><!--pnid:QVvSmGVdXKejBHsLIfynPc-->Need</th><th data-page-node-id="rirwAAgAAYnaMz2DDz89dL" style="text-align:right"><!--pnid:mcg7omlC6HGgfyxI52T9Qa-->Extra</th></tr></thead>
+              <tbody data-page-node-id="QwexvADMF0nveaiTPJHhZI" id="roster"></tbody>
+            </table>
+            <div data-page-node-id="ehurSUjiRBf0VcPqQIh5tu" class="note" id="rosterNote" style="margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="yxCDJZGnJayxU3zTU4EQjM" class="grid g-2" style="margin-top:16px">
+        <div data-page-node-id="YP7qfikJJjSIGMl1YK0UcL" class="card">
+          <div data-page-node-id="eo0JD8nG1Ta4BBoaO2v25U" class="card-hd">
+            <div data-page-node-id="PVyGg7g9iuwhe6OTJN7Pwq"><h2 data-page-node-id="f9D4xoLv7NCRcObz22F7RA"><!--pnid:eUURERqCI6mkgLCmoziYIA-->Model check — held-out backtest</h2><div data-page-node-id="woX3FvZPOpUFGSnPWQPg1G" class="hint"><!--pnid:lwN3E7IiS2MhSuoPFfyVvl-->last 21 days withheld from training</div></div>
+          </div>
+          <div data-page-node-id="ILLBMMa7vDTPJDwdPvWXOa" class="card-bd">
+            <div data-page-node-id="JCHNOf7yJJ7PYwCsnaS7ke" id="btChart" style="margin-bottom:8px"></div>
+            <div data-page-node-id="V2jx3LWBjHCYrA70ft4mxb" id="btStats"></div>
+          </div>
+        </div>
+        <div data-page-node-id="Juf2gcRGaGGr3U8OTuTjMd" class="card">
+          <div data-page-node-id="hbEhXsM9a3Ta7DHxMwWheh" class="card-hd"><h2 data-page-node-id="qhegdQNGn8jphvUHbVBt5c"><!--pnid:yRCoXIpSpmmDuGpa186Pw7-->What the manager does with it</h2></div>
+          <div data-page-node-id="ghIb1S1Ca3mtBQuHN08N7V" class="card-bd">
+            <div data-page-node-id="eDpa9n18AQXQnCs2wV8rdE" class="stack" style="gap:10px">
+              <div data-page-node-id="qC9rrM9Ebo24GT2tI4dP9H" class="act warn" style="border-left-color:#c47f17">
+                <div data-page-node-id="5gfJikMtZEveHK7KI4Y5vT" class="h"><!--pnid:8Uk0FeOXY3LqeE903kHi9I-->Add a part-timer 12:00–15:00</div>
+                <div data-page-node-id="RgTnwPQUQDyYuBmErvdqlz" class="b"><!--pnid:wE82ZsH5dAbifSdGnr5cjO-->Forecast shows the lunch block above 3-crew capacity. One extra pair of hands on the bar removes the spill window.</div>
+              </div>
+              <div data-page-node-id="NpN7iZ6ztMNm2H4ZvJGUr1" class="act cool">
+                <div data-page-node-id="f7HrEXuQFkZdN9GOHutNp8" class="h"><!--pnid:xhMXk9BgALCXIsRnpXZ4Os-->Pre-cool Seating B from 11:30</div>
+                <div data-page-node-id="B5FVY8gfuIDPXhZZ9YCHoa" class="b"><!--pnid:ecuDuQdBWMffKcYvisAVIE-->B is closed overnight/quiet-morning. It needs ~15 min to reach 24 °C before the 12:00 rush seats guests there.</div>
+              </div>
+              <div data-page-node-id="VupPCFAAmB00ep67QSRFcw" class="act ok">
+                <div data-page-node-id="RThyZEhxfAz2oQT8nGsNfi" class="h"><!--pnid:M7jHyW8MQfXZKyYp36jaBx-->Book the AC eco window</div>
+                <div data-page-node-id="QrWGbSdbfX4u91pDykCAT6" class="b"><!--pnid:oS0QngM5EZOLjB7dYy4dGC-->10:00–11:30 and 15:00–17:00 are predicted quiet. Zones B can sit at 26 °C, saving ~2.8 kWh.</div>
+              </div>
+            </div>
+            <div data-page-node-id="o8KIF5X5TzMOlVuP3PnhSI" class="note" style="margin-top:12px">
+              <b data-page-node-id="iq1zYziVudtoGaYcqNqOof"><!--pnid:HhfdSTWZjOc65a98ZN5AQn-->Why this matters:</b><!--pnid:WXCGJh5esu4v8X2vzGRyRf--> every downstream decision — roster, seating, cooling — is driven by the same hourly number. If the forecast is wrong by 10%, the roster is wrong by one person and the AC pre-cool starts 8 minutes too late.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--pnid:LMb5lIE2nVcf1UhNBC1bEM--><!-- ============================================================ LIVE -->
+    <section data-page-node-id="Zzn7u3K7n42pHOBLEQavZF" class="view" id="view-live">
+
+      <div data-page-node-id="1NSPmjqGGpZd9fmyaKWqoI" class="card" style="margin-bottom:16px">
+        <div data-page-node-id="KNqfHupFrWt4c3cTDGWb02" class="card-bd tight">
+          <div data-page-node-id="9c8cYBF8s7NsNanDYrfTGZ" class="between" style="flex-wrap:wrap; gap:12px">
+            <div data-page-node-id="NKEjB9VjvHXyCkMGWLH9Or" class="row" style="gap:14px">
+              <button data-page-node-id="JB7x4YKyXljyfW4fFkKylq" class="btn primary" id="btnPlay"><!--pnid:0PVwbcTkv6bWPwRT0HyCI9-->▶ Play</button>
+              <div data-page-node-id="nqyAEBeg9M45VVenEIpYhW">
+                <div data-page-node-id="LtSovs85HxvqKlAo5xpJQl" class="clock" id="clock"><!--pnid:DTNDlsSLIxGgHnQRml1GVB-->13:00</div>
+                <div data-page-node-id="zGJOTlX5nzXMTFvfUn8QZf" class="small muted" id="dayLabel"><!--pnid:6RCWOqfd3xsxQtsVXhAcY5-->Normal day</div>
+              </div>
+            </div>
+            <div data-page-node-id="sD8op1lveUd888RXzEKSDx" class="row" style="gap:7px; flex-wrap:wrap">
+              <span data-page-node-id="EIMP6B4djjC7Q4vYqvi3wd" class="small muted" style="margin-right:2px"><!--pnid:ovMYxOjfWFQ4rMCBN3ggu2-->Jump to</span>
+              <button data-page-node-id="gO1Kxma6fTWPLAtVjSrh2Q" class="btn sm" data-jump="150"><!--pnid:iPgwXKJoCqSqp9G5q3g2Rd-->10:30 quiet</button>
+              <button data-page-node-id="RhgRF2jAKCyaYbhyD3SH0F" class="btn sm" data-jump="228"><!--pnid:waD8fl2cXgjUoZds7RintK-->11:48 rush starts</button>
+              <button data-page-node-id="HzhdT4Fe2DoCP38humNU6U" class="btn sm" data-jump="300"><!--pnid:ovXicq1wf0fnCgf8yTkLKE-->13:00 lunch peak</button>
+              <button data-page-node-id="O8UZExzQ8KsqlfB5oTIDva" class="btn sm" data-jump="660"><!--pnid:mrGjQGweUhFytrTE434Km2-->19:00 evening</button>
+              <button data-page-node-id="jccwBdvsbj8zVaYrhrUtpq" class="btn sm" data-jump="780"><!--pnid:n0um5X7J3miD4oeUDnwFNw-->21:00 close-down</button>
+            </div>
+          </div>
+          <div data-page-node-id="zuop4gYUKAgYHx2Bm0XnOD" class="scrub" style="margin-top:14px">
+            <span data-page-node-id="IPGBORlNSwsHPJ3GGdpVIC" class="mono small muted"><!--pnid:H2S2zCVXYyhvwBGLzjgPbM-->08:00</span>
+            <input data-page-node-id="cvjnWJG7nNCdG77RcmAtzb" id="scrub" max="840" min="0" step="1" type="range" value="300">
+            <span data-page-node-id="J3j97UAHf9vX9G2SWMcpre" class="mono small muted"><!--pnid:BiRYkjEeG7KDohFcQ6b3Bl-->22:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="RP9FB9dFcnGw1f3v9tt8QX" class="kpis" id="liveKpis"></div>
+
+      <div data-page-node-id="5dBIAetEoFdplY17wG7nmx" class="grid g-main" style="margin-bottom:16px">
+        <div data-page-node-id="bR46r1VChBkZA0T90cgUF1" class="card">
+          <div data-page-node-id="DLYvWqofMa2hfV0FuVvXix" class="card-hd">
+            <div data-page-node-id="2DC2N7XvyZqLdI0Zgk3Sx4"><h2 data-page-node-id="uqbQilKBZT2v2EhL82jXd1"><!--pnid:bxDgIyRde5iiXRkUjUdIfC-->Floor plan — live zone occupancy</h2><div data-page-node-id="sNuwh62gYxbAvFdy7PL5ZQ" class="hint"><!--pnid:E2lHL3150xsBvo1TYpf0fC-->camera + mmWave counts, 1 reading / 15 s</div></div>
+            <span data-page-node-id="d6Vz8B5I03tdCcJuNu0lnR" class="badge warm"><!--pnid:VtJTdZEHjeqRjih6ERtb0s-->simulated feed</span>
+          </div>
+          <div data-page-node-id="2KFaNVMpGbVBnn3CP28gKO" class="card-bd">
+            <div data-page-node-id="h5NLVCBaQ4DKqm4vjD4khs" class="map" id="storeMap"></div>
+            <div data-page-node-id="CvDfirSDs8w5Dg9UGYX4OM" class="legend">
+              <span data-page-node-id="J6St2iuExOuVEYtH549WUf"><i data-page-node-id="7Ov2hnebrsGiV3s2DiWpBF" style="background:#f2e3c4"></i><!--pnid:qLR4nQoI7weCfijXnlUQrJ-->Light</span>
+              <span data-page-node-id="lyWIcqFTP5ZtJBknxFXYf6"><i data-page-node-id="aDwOtrlHypA8rPM1gHR4Hh" style="background:#c46a3f"></i><!--pnid:aZjJm4lNAmbNn32fwyLHlF-->Busy</span>
+              <span data-page-node-id="5LXa1FLsuRI1CqEPjPLdFQ"><i data-page-node-id="ZVpD4tGFjxIPJSss6wnIdi" style="background:#962c1e"></i><!--pnid:ZpbvF5z8WfehplrhrXXlO3-->At capacity</span>
+              <span data-page-node-id="Mp8Ns3hqXf2eg8jHMqydcp"><i data-page-node-id="XI6eTQ0DjbHLzjGk3hpgkL" style="background:#b0705e"></i><!--pnid:Rt343aVDI9SG7FTaBdskxy-->Dirty table</span>
+              <span data-page-node-id="LPq6N2JvYILT2BNuT6XoQg"><i data-page-node-id="qo4SFBHJFf1BX874UpgCmZ" style="background:#d8d5ce"></i><!--pnid:nis3V2Y0G4D7RAcitfcsMH-->Closed zone</span>
+            </div>
+          </div>
+        </div>
+
+        <div data-page-node-id="iy7cPTOFa8mHGOZs9nCxmO" class="card">
+          <div data-page-node-id="wfSSuuTWRbcbCJ8LJ4de4q" class="card-hd">
+            <div data-page-node-id="D5V05Hjd8BfyyxyWj4HXlI"><h2 data-page-node-id="qld73SYkybkbggJWezCpWZ"><!--pnid:kKe3JlOcwauEeAbTWKwxFk-->Decision feed</h2><div data-page-node-id="i8nhqGhqbtsGUYemNbtLfK" class="hint"><!--pnid:cUs2JEwZonYA8vd4apewQR-->rules + forecast, re-evaluated every sim-minute</div></div>
+            <span data-page-node-id="lOIvD8LR5rF57DOE18psOR" class="badge ok"><!--pnid:KhYnCRnlhwVXsjh5pk4D2x-->AI layer</span>
+          </div>
+          <div data-page-node-id="q7JObjPmiB7jCjKCvQODs7" class="card-bd">
+            <div data-page-node-id="FYxPbXJEgdJ1k6XTMLUGKl" class="ai-strip"><span data-page-node-id="vTzO0xYSj3ITMGItCQDyiC" class="ai-dot"></span><span data-page-node-id="BR70lLR248XV9zlct93E6H"><!--pnid:qGJgCl2NB0bqLiPlAB7RHl-->Reading zone state → comparing to forecast → choosing the next best action</span></div>
+            <div data-page-node-id="hhBirdaouLBd2JLt4f3wV8" class="feed" id="feed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="ODTCYnEwEszi6CsyIimHr2" class="grid g-3">
+        <div data-page-node-id="JrThHsqt77bqIGWUGftNAW" class="card">
+          <div data-page-node-id="orMGERtTRT6o4vEiTFJ6uB" class="card-hd"><h2 data-page-node-id="LrGgT038EUz6Jce3vdsKo6"><!--pnid:zApMSvO9n8UboP46nrFFeq-->Occupancy trend</h2><span data-page-node-id="iOtuMl4fyA6fZhzhiAHJhG" class="hint"><!--pnid:8ZYIjbhmgSex4AENIsl5pr-->3 h window</span></div>
+          <div data-page-node-id="yZGMQ5JVAV0t7tdbVrFmlf" class="card-bd"><div data-page-node-id="JrOFt1vsCX6WREx8W2eNem" class="chart" id="liveChart"></div></div>
+        </div>
+        <div data-page-node-id="FGxukoDQhgEkBaxxcVVGoj" class="card">
+          <div data-page-node-id="H2xd0KNgRlTHX5ybIzIPAG" class="card-hd"><h2 data-page-node-id="9cqg0JhC2SMj4SEyndSASX"><!--pnid:SbKpeNDeaioPDUyCNgGMrz-->Crew</h2><span data-page-node-id="frhZG2Ug6S4daT98u94Cbc" class="hint"><!--pnid:Jh8RlCt65AWsIoNl2LoHmw-->tap an action to reassign</span></div>
+          <div data-page-node-id="tjWygPaySaxXHzvY0fwWVG" class="card-bd" id="crewList" style="padding-top:8px"></div>
+        </div>
+        <div data-page-node-id="q3KLe0HFek1RHoKzfA0EFB" class="card">
+          <div data-page-node-id="YA8lEPOsChugD4mIjbSOrD" class="card-hd"><h2 data-page-node-id="u5vql8Kuw6XVzh7GcNkypa"><!--pnid:kNlhJJqnSk6xr9fJUwrsOO-->Customer-facing screen</h2><span data-page-node-id="oz848n6slpWTCGby0fLTIz" class="hint"><!--pnid:Spmk0y0L4JPfem9x2aCv08-->door display</span></div>
+          <div data-page-node-id="5eqHCYCCPdqYRyYCmf7Jjj" class="card-bd"><div data-page-node-id="aqMu4ZAnyA8y8NwOimSZG7" id="doorScreen"></div>
+            <div data-page-node-id="MjKwkYsZaAgV0fkLqrXhkf" class="note" style="margin-top:12px"><!--pnid:vX7yU7plLVHGC5yZzYAMmD-->Guests see seats free and drink-ready time before they join the queue — this is what converts a “looks full” walk-out into a seat.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--pnid:Og9ePiQkERjAQeS2yEhLL2--><!-- ============================================================= HOW -->
+    <section data-page-node-id="S8fdEeuvdYzZZaqAg2Biro" class="view" id="view-how">
+      <div data-page-node-id="RCb7IV1zyL9KGG4xNjhEur" class="grid g-2" style="margin-bottom:16px">
+        <div data-page-node-id="pg4mNmgwIKr7XCzgH2Ew8M" class="card">
+          <div data-page-node-id="dTLkpIQIo9G5U37FqfC9HW" class="card-hd"><h2 data-page-node-id="NBlE2B3DwUSBj6ZbE3FfFA"><!--pnid:dQzIv7TwLEilrpSzPSAn48-->The loop</h2><span data-page-node-id="tnqgiXLBc31dv37GFJgVr6" class="hint"><!--pnid:vL54NKPtlhohHpztOeXH0K-->every 15 s</span></div>
+          <div data-page-node-id="Tnirm9PBi1NswLHj8tzc8H" class="card-bd">
+            <div data-page-node-id="YTzMUYqDbFUbNCfleZplyI" id="howLoop"></div>
+          </div>
+        </div>
+        <div data-page-node-id="SuwdHYTr0U9g1B3bjppC3s" class="card">
+          <div data-page-node-id="ztTV05oAWiHUanvD1kteZt" class="card-hd"><h2 data-page-node-id="6Itokb0vQBsyws8i8xU6Gs"><!--pnid:SRCTXG3UQb6ejSJZqip6ug-->The forecast model</h2><span data-page-node-id="uB7YIciQUgPGav7VHP23vz" class="hint"><!--pnid:DmB9rGb73yK7HfYvfm1PGp-->explainable by construction</span></div>
+          <div data-page-node-id="4Ug5dujyqGmbQCBGksnZy1" class="card-bd">
+            <div data-page-node-id="7CCYGwNvuevVEkU3a8Mq9A" class="stack" style="gap:10px">
+              <div data-page-node-id="QGdzNsq61MkgDgZO4FOJKE" class="note" style="border-style:solid">
+                <b data-page-node-id="YsYG7MlY3Yd8gSMKodaYIC"><!--pnid:ipyJCnVb2rQuWAfJYd8zFX-->Multiplicative profile regression, fitted in log space</b><br data-page-node-id="QJG1k2XDUwYZlgBrIwLcCD">
+                <span data-page-node-id="HWSw0aS43OFh2VggFhUu5a" class="mono" style="font-size:12px"><!--pnid:YOpBpKGV4XczWKZXHtWZCa-->log ŷ(h,d) = μ + shape(h) + dow(d) + trend·week + log(scenario)</span>
+              </div>
+              <div data-page-node-id="AYWltU4Zkl6kI465sM2zAC" class="stat-line"><span data-page-node-id="iHX0vFt8y3LoYrZSY0Ka61"><!--pnid:h918ua6Dq4gvLCSRlbClMP-->μ — intercept (baseline level)</span><span data-page-node-id="wExsvaUGH8Yqq0q77uHsAL"><!--pnid:mJhq2bL50LqJtGLkSb9NxB-->fitted</span></div>
+              <div data-page-node-id="SGDHzurJwmaOCHxVg16Lpo" class="stat-line"><span data-page-node-id="GyVdSKNdCkoGQxOPnW7zk5"><!--pnid:M6sCAgsjhXfd94pqJMhzZO-->shape(h) — hour-of-day curve</span><span data-page-node-id="1eY8GtPmmVK13S2LPXM1If"><!--pnid:3UDK2OUuGXZXxL6BF4GvBg-->14 params</span></div>
+              <div data-page-node-id="aheD1n1pbfFLgtu4EAR1YL" class="stat-line"><span data-page-node-id="b2ru0fVbbmzcxhL7Ao6Ufw"><!--pnid:PBfMEN9sfabJdobZYFfdtI-->dow(d) — day-of-week effect</span><span data-page-node-id="vtSn5mTGGCe6C7wzo7VJZN"><!--pnid:9qrL6l8PLcrgj5EZmFQcia-->7 params</span></div>
+              <div data-page-node-id="JJAIqsM0KT5Vw2pH6mB4kx" class="stat-line"><span data-page-node-id="EkYYQUl1rTRhszqKKYGIAH"><!--pnid:35Xs9y1z42h8GX3jsyLSSB-->trend — weekly growth</span><span data-page-node-id="6VBNlVdFYQ6BQQbOVb0YKR"><!--pnid:eD9IzFfILielUfL3yAxgWe-->1 param</span></div>
+              <div data-page-node-id="1bGV0CF8TMVi2BzpAq1R30" class="stat-line"><span data-page-node-id="sCCCV6YqJyBtZhTrAMOUZR"><!--pnid:qdJu17D42oIc3fmojBk4wJ-->scenario — manager multiplier</span><span data-page-node-id="GRaW6a5rB7ADVXGqYQ7DOh"><!--pnid:A3TznijorRf3WZRXSPrpXI-->input</span></div>
+              <div data-page-node-id="pOFj7d4SPCWEcGJ0T1D11v" class="note"><!--pnid:BH9So68e2wmeaGPWJJfgm7-->
+                Because every term is additive in log space, the model can tell the manager <i data-page-node-id="hDcBjw9QyMSwADHPUdu72u"><!--pnid:92cRJhaERhPGnVr3r6W218-->why</i><!--pnid:aJoh640EcDuBzNrr2wYqcl-->: “Wednesday is −7%, the mall event adds +32%, the 12:00 shape is 1.5× the average hour.” That is the difference between a black-box number and something a shift supervisor will trust.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-page-node-id="kQr13GCrysfFVOfBk0G2ZP" class="card">
+          <div data-page-node-id="8jsGS2HkKQb99cPw6Rp2UF" class="card-hd"><h2 data-page-node-id="Rrd2jmf2dBWZ4u2Xqd2oK3"><!--pnid:hGrslJ1Ufb0EHcCAznOdqX-->From orders to a queue</h2><span data-page-node-id="e36kq7SPLboY6ZWpDg3LSP" class="hint"><!--pnid:J1KUTOcDIzAXEKs8B8RxpN-->queueing model</span></div>
+          <div data-page-node-id="B5ofJVcrDdGSzkQ2KRMLCd" class="card-bd">
+            <div data-page-node-id="7JdoUrYggA49DiutG1NOl2" class="stack" style="gap:10px">
+              <div data-page-node-id="NmV87P26JRia0OUJy8sQAw" class="note" style="border-style:solid">
+                <b data-page-node-id="2xc7gOsSXt7RZ3mO16aUIH"><!--pnid:tMv1vTJgSDmlX5eUQ1a0Pn-->Single-server queue at the counter</b><br data-page-node-id="CO2Gz2UJdPLf5O6yH7opcs">
+                <span data-page-node-id="squYbbCvzWiCMr22rVXvya" class="mono" style="font-size:12px"><!--pnid:M88AJeJJPbds85V24pbEx1-->Lq = ρ² / (1 − ρ),&nbsp;&nbsp; ρ = λ / μ,&nbsp;&nbsp; μ = μ₀ · √crew</span>
+              </div>
+              <div data-page-node-id="Fdt3S35sqRKUuXVchA0eDB" class="stat-line"><span data-page-node-id="Bx5IHTa3LGjyVDdMrdWPIZ"><!--pnid:kzCtxKiFnM0PfWO0poRyU9-->λ — arrivals per hour</span><span data-page-node-id="YO3CcRjHw8N9qZJ1ZFcnTa"><!--pnid:GihWFFTKzd5hK4BAmW8mfR-->from forecast</span></div>
+              <div data-page-node-id="KnJ8LoXNCZX7EPeypzVuFN" class="stat-line"><span data-page-node-id="5CN97hKNgPD2sfsQWDpP5t"><!--pnid:RA4G8XBhqvXQyQKEd2puO3-->μ — counter capacity, orders/h</span><span data-page-node-id="knB54dvADcxRSr7DfCUz7g"><!--pnid:QwAc5Icj1LVbT6HLzrIDcf-->from crew</span></div>
+              <div data-page-node-id="DCCr4HzMXSFgEHV1KdhkW6" class="stat-line"><span data-page-node-id="wFWClmL8Fhwb3OuvhCE824"><!--pnid:tufSzUxraQ5q1FsyMyoFRR-->√crew — baristas share the till</span><span data-page-node-id="mxCpjt615KD1LaCXzIR8xv"><!--pnid:djcnwzzlwyTwanZPpCtWIs-->diminishing returns</span></div>
+              <div data-page-node-id="bZWFoLLvz7srx72oYMUMLB" class="stat-line"><span data-page-node-id="KFFYENk3PD5RWxPmZ4kWCy"><!--pnid:rxDlaZ68Wsz3XuhgcSx6zj-->Lq — people waiting</span><span data-page-node-id="UEL2w0YGtzj9VYO62ZclEQ"><!--pnid:vQRE7XvHu8wwy447UnL9dy-->per hour</span></div>
+              <div data-page-node-id="HQwjmJdG3QYdOQxUeuxK5l" class="note"><!--pnid:Yc2Jwmy8PWNnPbPrgKT07w-->
+                The square root matters. One extra pair of hands does <i data-page-node-id="iSzHRG5tigpk4dkcdhkgIo"><!--pnid:u2GcBYE4ULFH2GyFXcDGop-->not</i><!--pnid:Zp9QG2tHc8sMxuFGFWmT6P--> double throughput — baristas queue up at the same till, grinder and fridge. But near the peak, where ρ ≈ 0.97, moving ρ back to 0.85 takes the waiting line from 26 people to 4. That is why a part-timer called 40 minutes ahead is worth more than a full extra person called at the moment the queue already blocks the walkway.
+              </div>
+              <div data-page-node-id="rHfLbbRHCPwXBpCRErct5A" class="note"><!--pnid:RpDmgpnUS3z3RjGnQ2CinH-->
+                The queue is then walked forward minute by minute to find the first minute it crosses the <b data-page-node-id="Ej5tQDwPmGNQBbaEzkkoZP"><!--pnid:M8kNEay5IUpmpkIXdsyGng-->walkway line (12 people)</b><!--pnid:Vm7go6R7CFHnBCCJsF9ves-->. Everything on the Live tab — the countdown, the warning, the roster — comes from this one number.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="s2LiXGI1PMRbELuV1zQE3T" class="grid g-2">
+        <div data-page-node-id="ZQd6EjiPnIuAjC38ElPCrK" class="card">
+          <div data-page-node-id="yD7uJEEcAGCaYqTqbwpgr1" class="card-hd"><h2 data-page-node-id="cRFW8NIdRqYefs3eR5Wcsh"><!--pnid:I9ZKZLL10aqqyI1fyfylPZ-->Data → decision</h2></div>
+          <div data-page-node-id="SqNaQkP8be5bWbtiugsm0m" class="card-bd">
+            <table data-page-node-id="F6iNLnD6QgwrdQ9ehZpS4L" class="data">
+              <thead data-page-node-id="wMA7VCI7lAUn6mw0QyhFGD"><tr data-page-node-id="0cnaMkznmOvGF8lm0Xh9cZ"><th data-page-node-id="bTPcqG68ul5QEaM5zVCGDO"><!--pnid:1SDnhb96fc1eOdlDyGMFJF-->Signal</th><th data-page-node-id="lfyRhibrHA154grMcPEmaG"><!--pnid:iLMlnH8DT5ndnYXvGAOCGD-->Source</th><th data-page-node-id="yzq540DsZXms701xFRzLXC"><!--pnid:jNV4eggNeXEDk6HiKjOsQg-->Feeds</th></tr></thead>
+              <tbody data-page-node-id="qJSPJOKv6I1xR5JUldXzNh">
+                <tr data-page-node-id="cZ4HyNQ5CQoB2iK4pS1XDZ"><td data-page-node-id="kEUUvVYHcAkGNYaVrjhuha"><!--pnid:fkgD2ZdI51ansnFYXTzUKF-->Orders / hour, 18 weeks</td><td data-page-node-id="pr96kFsXycl3XlrhDzk4Fq" class="small muted"><!--pnid:tM2Ep5tk8GCD6ySkc5MrbQ-->POS history (synthetic)</td><td data-page-node-id="GFKlOwyH0QstB8aF5pAoo8" class="small"><!--pnid:ylQVocRBFlXUuYXGcDm6ty-->forecast model</td></tr>
+                <tr data-page-node-id="CTz0BW9sJiQt6r2MoDiPDU"><td data-page-node-id="TLR6oD6Ft1bDh59FHsi8Un"><!--pnid:1E05nux89umUWPTlPStKsW-->People per zone</td><td data-page-node-id="447SwzuyBKnCbDRxPmfrwK" class="small muted"><!--pnid:HQXqAoppdD524R07jrsrRz-->camera + mmWave (sim)</td><td data-page-node-id="B9GbR3fh026N2A9p9yL6kq" class="small"><!--pnid:EkLhzZKJwbjK8woZbOlkdj-->time-to-spill, heat map</td></tr>
+                <tr data-page-node-id="oRXxliOnEbp0khcQyRyrIk"><td data-page-node-id="F98QCYbqMyTTQAOf5hFGdr"><!--pnid:sf1Za8UjCFB0u5etMnbWWL-->Dwell time</td><td data-page-node-id="6ozcf44vu1dC2NwPHgEvIL" class="small muted"><!--pnid:oQhtzyUbakLA2BrktCdCGy-->zone transitions (sim)</td><td data-page-node-id="eGiQhhWBlhK9WIm2CHj9y5" class="small"><!--pnid:v7AIwIJjOTaNtSq6qSkakN-->seat turnover, dirty tables</td></tr>
+                <tr data-page-node-id="YUtatAXc40yMtl9bYsusFO"><td data-page-node-id="aYDZEIcfRvqhKxY9asH6G8"><!--pnid:v0hftLHOZDIQGC20B9rIAT-->Temp, humidity, CO₂</td><td data-page-node-id="eZeGkaIBVzX184kkIuinQL" class="small muted"><!--pnid:H26iPcO4DxAbfOZB3nscIH-->env sensors (sim)</td><td data-page-node-id="zdIgypPKRraFh8dxrBQ2H0" class="small"><!--pnid:82vM5lKLXDr0WOU5r8ng3b-->AC plan, ventilation</td></tr>
+                <tr data-page-node-id="6OGrSCP90dGFU6j04za7S0"><td data-page-node-id="bRxEDVtJl1niTsTmqSqPHD"><!--pnid:GyuM2tyY8MroL2pN4Yv17x-->kW per zone</td><td data-page-node-id="2ciZ867pYa8W1VULoSwHfH" class="small muted"><!--pnid:klLTvVpmJ6JDnf4NTJVKKc-->smart meter (sim)</td><td data-page-node-id="G723NORKBTNXzkIsVxFTAf" class="small"><!--pnid:KFJt7EahvoDzVkjBDrcfFv-->energy savings</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div data-page-node-id="q2oS5ClEQPRFH287SLCHP3" class="card">
+          <div data-page-node-id="lSLW5Cxif7SYcjdNnWTQsN" class="card-hd"><h2 data-page-node-id="iF90kAbl7HxQXt11EHfKA6"><!--pnid:R458Fwn6pWrgiO6YKa7dyh-->What is real vs simulated</h2></div>
+          <div data-page-node-id="PVXK0wCOCFvrr8yCej8ngi" class="card-bd">
+            <table data-page-node-id="AOHv45SYNcu7W16cxV8Mt1" class="data">
+              <thead data-page-node-id="yLOdieuacqSsrgSJ4uRpDh"><tr data-page-node-id="Q5vHgTwVC0FNTI2BjBH9Ti"><th data-page-node-id="6bvmDKqlJdOUVc7tQgnZoe"><!--pnid:DFrWTIP9vm8h0PmWK0tarT-->Part</th><th data-page-node-id="xDbSrjCn7sqrM3ZHdH2DNt"><!--pnid:EfQRqEjxJ5C4SZPpd7hX5v-->Status</th></tr></thead>
+              <tbody data-page-node-id="hIDSXPLJ2Ws6s8RXlaIcar">
+                <tr data-page-node-id="xZ47jMD5l6nXrZIm6s589r"><td data-page-node-id="lXYbPnPsxzCzB364kKE0Cw"><!--pnid:t6PEmnw1bcp6J7kDN99nbm-->Forecast model (fit, predict, backtest)</td><td data-page-node-id="YEhA99uOAx8KePCPHA5j9F"><span data-page-node-id="lqsP73cPlC9F6gf3fSlM0s" class="badge ok"><!--pnid:22ULi9uVFMnGVi8llsWz5h-->real code</span></td></tr>
+                <tr data-page-node-id="7dbDDva2emyX9WBYV1VvtH"><td data-page-node-id="gxHb1QvKnZXVvojrs6Cvxk"><!--pnid:joElr2vlb0eCRPSduTRrzX-->Decision rules (spill, roster, AC)</td><td data-page-node-id="lhVrB8UaKYTFBqvC8K5plK"><span data-page-node-id="BxzlL3nTywtiGLMgmHXDbB" class="badge ok"><!--pnid:DOw5WCFfexJee0sRZDMMRo-->real code</span></td></tr>
+                <tr data-page-node-id="tCGcfs8rFxRf34uR9YBhf4"><td data-page-node-id="MZ13uOse17YBeNAbdWKTdH"><!--pnid:sPK77SmI2e0KRR6bBziAdk-->Hourly sales history</td><td data-page-node-id="xifRduC5q69CTr2H3WEnuA"><span data-page-node-id="DXqaYmSj6lKtRZwiPwpJY2" class="badge warm"><!--pnid:5UfXPkZDcBExXyysVJV2on-->synthetic</span></td></tr>
+                <tr data-page-node-id="BRYuXyMxj1rtYVudtCtrsw"><td data-page-node-id="MPDKFrP20PUSrdt4Y6nlhX"><!--pnid:bs6yi6ckQDraV4yYb12wkx-->Zone occupancy / sensors</td><td data-page-node-id="d5t0spMvSdsb1XVMa38YDL"><span data-page-node-id="nAfBvfL8IoENDIrLEjZZ0c" class="badge warm"><!--pnid:f5hqPTlacSwsDpRI37UyDe-->synthetic</span></td></tr>
+                <tr data-page-node-id="cD1glFSJwweMMeYCokqD9Y"><td data-page-node-id="QO0B2pNonrA17lIYSXitLO"><!--pnid:WV3YoYhA1D1LahlitUBr96-->5G transport</td><td data-page-node-id="CvLGmgSNOnCkcivg93PRBl"><span data-page-node-id="jFSBGLQ7LqH42aoxxDYFzr" class="badge"><!--pnid:1GmV88MXX3Gl9sZnMkt146-->assumed</span></td></tr>
+              </tbody>
+            </table>
+            <div data-page-node-id="5pBwb4U9ncvQMMbmZ6qfyB" class="note" style="margin-top:12px"><!--pnid:YKu5RfmdKvr7koeJZ0f0cL-->
+              A pilot would retrain the same model on the outlet's own POS export — the code path does not change, only the CSV.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer data-page-node-id="iI1CzeimnI3xlEVFsAGiz4">
+    <span data-page-node-id="q9hM5kzxqGCX2VlC7y2QE5"><!--pnid:xLMNZuPzHzXfbLF1cxMWjG-->Lancar · Team 02 · mock data generated with a fixed seed (<span data-page-node-id="BTnctfPRSzshWsn5iaGyRF" class="mono"><!--pnid:1znF0cFuutOj3jAZtx6ptL-->data/generate_data.py</span><!--pnid:QmqK5lUEALmGjBHjEeN1c5-->)</span>
+    <span data-page-node-id="ldzzA9CgFZWBwot1gB0rZY"><!--pnid:rR6SGjcwGmvVUPWVSURKbt-->Forecast &amp; decisions run live in this page — no server required</span>
+  </footer>
+</div>
+
+<script data-page-node-id="q3QPA2P2TyTEKCionEt3ED" src="js/mockdata.js"></script>
+<script data-page-node-id="Hr0nS76jdP5Q7u3vbJgl1h" src="js/forecast.js"></script>
+<script data-page-node-id="pDjdXI6JSsII31ECJXD4Sw" src="js/app.js"></script>
+</body>
+</html>
